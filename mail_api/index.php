@@ -13,7 +13,7 @@
         $smtp_port = "465";
 //        $smtp_user = "info.solarjob01@gmail.com"; 
         $smtp_user = "borgerp79@gmail.com"; 
-//        $smtp_pass = "!@#$%^&*"; 
+//        $smtp_pass = "***REDACTED***"; 
         $smtp_pass = "borg@erp9876"; 
         $mail = new PHPMailer(); // create a new object
         $mail->IsSMTP(); // enable SMTP

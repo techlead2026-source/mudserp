@@ -1,18 +1,11 @@
-<?php require_once __DIR__.'/../mysql_compat.php'; /* PHP8 mysql_* compat */
+<?php require_once __DIR__.'/../db_config.php'; require_once __DIR__.'/../mysql_compat.php'; /* PHP8 mysql_* compat */
 date_default_timezone_set('Asia/Calcutta');
 ini_set('session.gc_maxlifetime', 90);
 session_start();
 ignore_user_abort(true);
 $ht=$_SERVER['HTTP_HOST'];
 $iplp = gethostbyname($ht);
-$HOST = 'localhost';
-//$USER = 'birkhera';
-//$PASS = 'Kp_G00d@210502';
-$USER = "gsumer";
-$PASS = "Kp_Sumer@09876";
-
-$db = mysql_connect($HOST, $USER, $PASS) or die (mysql_error($db));
-mysql_select_db('management', $db) or die (mysql_error($db));
+$db = db_connect_legacy('management__gsumer');
 
 /***************************************
  * BEGIN function for user Email API for  Send Mail 

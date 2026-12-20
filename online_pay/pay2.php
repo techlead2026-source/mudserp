@@ -1,4 +1,4 @@
-<?php require_once __DIR__.'/../mysql_compat.php'; /* PHP8 mysql_* compat */
+<?php require_once __DIR__.'/../db_config.php'; require_once __DIR__.'/../mysql_compat.php'; /* PHP8 mysql_* compat */
 require("libfuncs.php");
 
 
@@ -13,11 +13,7 @@ require("libfuncs.php");
      
                 <?php
                 
-                $HOST = 'localhost';
-$USER = 'gsumer';
-$PASS = 'Kp_Sumer@09876';
-$db = mysql_connect($HOST, $USER, $PASS) or die (mysql_error($db));
-mysql_select_db('goodpickborg', $db) or die (mysql_error($db));
+                $db = db_connect_legacy('goodpickborg__gsumer');
 
 //                    $Order_Id="25444";
                      $Order_Id = $_REQUEST['order_id'];

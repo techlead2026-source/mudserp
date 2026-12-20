@@ -1,10 +1,5 @@
-<?php require_once __DIR__.'/mysql_compat.php'; /* PHP8 mysql_* compat */
-$HOST = 'localhost';
-$USER = 'gsumer';
-$PASS = 'Kp_Sumer@09876';
-
-$db = mysql_connect($HOST, $USER, $PASS) or die (mysql_error($db));
-mysql_select_db('mudsborg', $db) or die (mysql_error($db));
+<?php require_once __DIR__.'/db_config.php'; require_once __DIR__.'/mysql_compat.php'; /* PHP8 mysql_* compat */
+$db = db_connect_legacy('mudsborg__gsumer');
 
 
 $qrytrans = "SELECT emails FROM `sm_campaign` WHERE id_hash = '2ba887fc7d11e7af78d14ea79d059888'";

@@ -1,12 +1,7 @@
-<?php require_once __DIR__.'/../mysql_compat.php'; /* PHP8 mysql_* compat */
+<?php require_once __DIR__.'/../db_config.php'; require_once __DIR__.'/../mysql_compat.php'; /* PHP8 mysql_* compat */
 // exit;
 // Database connection settings
-$servername = "localhost";
-$username = "teamdb"; // Adjust accordingly
-$password = "Td@987&%1"; // Adjust accordingly
-
-// Create connection
-$conn = new mysqli($servername, $username, $password);
+$conn = db_connect_mysqli('nodb__teamdb');
 
 // Check connection
 if ($conn->connect_error) {

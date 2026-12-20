@@ -1,26 +1,12 @@
-<?php require_once __DIR__.'/../../mysql_compat.php'; /* PHP8 mysql_* compat */
+<?php require_once __DIR__.'/../../db_config.php'; require_once __DIR__.'/../../mysql_compat.php'; /* PHP8 mysql_* compat */
 date_default_timezone_set('Asia/Calcutta');
 session_start();
 ignore_user_abort(true);
 $ht=$_SERVER['HTTP_HOST'];
 $iplp = gethostbyname($ht);
-$HOST = 'localhost';
-//$USER = 'birkhera';
-//$PASS = 'Kp_G00d@210502';
-$USER = "gsumer";
-$PASS = "Kp_Sumer@09876";
+$db = db_connect_legacy('goodpickborg__gsumer');
 
-$db = mysql_connect($HOST, $USER, $PASS) or die (mysql_error($db));
-mysql_select_db('goodpickborg', $db) or die (mysql_error($db));
-
-$servername = "localhost";
-//$username = 'birkhera';
-//$password = 'Kp_G00d@210502';
-$username = "gsumer";
-$password = "Kp_Sumer@09876";
-$dbname = "goodpickborg";
-// Create connection
-$conn = new mysqli($servername, $username, $password, $dbname);
+$conn = db_connect_mysqli('goodpickborg__gsumer');
 
 // Check connection
 if ($conn->connect_error) {

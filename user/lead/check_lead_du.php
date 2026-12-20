@@ -7,7 +7,7 @@ include_once('chklogin.php');
 //$iplp = gethostbyname($ht);
 //$HOST = 'localhost';
 //$USER = 'goodpickborg';
-//$PASS = 'goodpick@123';
+//$PASS = '***REDACTED***';
 //$db = mysql_connect($HOST, $USER, $PASS) or die (mysql_error($db));
 //mysql_select_db('goodpickborg', $db) or die (mysql_error($db));
 

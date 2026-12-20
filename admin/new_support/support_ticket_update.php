@@ -2,9 +2,9 @@
 include_once('chklogin.php');
 // $servername = "localhost";
 //$username = "birkhera";
-//$password = "Kp_G00d@210502";
+//$password = "***REDACTED***";
 // $username = "gsumer";
-// $password = "Kp_Sumer@09876";
+// $password = "***REDACTED***";
 // $dbname = "devborg";
 // $conn = new mysqli($servername, $username, $password, $dbname);
 

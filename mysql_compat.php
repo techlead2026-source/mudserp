@@ -53,7 +53,7 @@ if (!function_exists('mysql_connect')) {
         $password = ($password === null) ? (ini_get('mysqli.default_pw') ?: '') : $password;
 
         $link = mysqli_init();
-        $ok = @mysqli_real_connect($link, $server, $username, $password, '', $port ?: 3306, $socket);
+        $ok = @mysqli_real_connect($link, $server, $username, $password, '', $port ?: ((int) ini_get('mysqli.default_port') ?: 3306), $socket);
         if (!$ok) {
             $st['connect_error'] = mysqli_connect_error();
             $st['connect_errno'] = mysqli_connect_errno();
