@@ -3,7 +3,7 @@ require_once('../../config.php');
 header("Content-Type: application/json;charset=utf-8"); 
 $company=$_REQUEST['company'];
 $category=$_REQUEST['category'];
-$cat='';
+$cat = array();
 $qryser="select * from services WHERE category = '".$category."' and company='".$company."'";
 $rsser = mysql_query($qryser,$db) or die (mysql_error($db));
     while($rowser = mysql_fetch_assoc($rsser))

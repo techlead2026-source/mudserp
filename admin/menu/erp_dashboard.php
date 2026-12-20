@@ -64,7 +64,7 @@
            }
 	} 
         //for bar gragh
-        $graph_data = '';
+        $graph_data = array();
         $yr_new =$yr;
   $yr_old =$yr_new-1;
 	for($mo_num = 1;$mo_num<=12; $mo_num++)

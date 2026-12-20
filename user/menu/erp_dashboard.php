@@ -107,7 +107,7 @@ $qryuser = "select name from user where userid='" . $_SESSION['user_id'] . "' an
            }
 	} 
         //for bar gragh
-        $graph_data = '';
+        $graph_data = array();
 	for($mo_num = 1;$mo_num<=12; $mo_num++)
         {
             

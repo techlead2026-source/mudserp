@@ -73,7 +73,7 @@ if ($val == 1) {
         $authcode = $info['authcode'];
     }
 
-	$qualified_data="";
+	$qualified_data = array();
 	$qrycat="select qualified_data from custom_lead_status where company_id='".$_SESSION['company_id']."'";
 	$rscat = mysql_query($qrycat) or die (mysql_error($db));
 	while($row_cat = mysql_fetch_assoc($rscat)){
