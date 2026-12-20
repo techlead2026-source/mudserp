@@ -173,7 +173,7 @@
          
 //        print_r($customer);
 //        print_r($total_sales);
-         $ab = max($total_sales); 
+         $ab = (is_array($total_sales) && count($total_sales) > 0) ? max($total_sales) : 0; 
 //	 
 //     ---------End Customer Performance Report------------------------------
 //     ---------Start Ticket Performance Report------------------------------
