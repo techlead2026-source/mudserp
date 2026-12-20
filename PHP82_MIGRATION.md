@@ -56,3 +56,21 @@ Rollback = copy files back from that folder.
 - Deprecation notices (dynamic properties, `utf8_encode`, `strftime`, optional-before-required parameters)
   are harmless on 8.2; keep `error_reporting` without `E_DEPRECATED` in production.
 - Security: `config.php` files contain plain-text DB passwords. Rotate them and move to env/ignored config.
+
+## Database credentials centralised (2026-12-20)
+
+- **`db_config.php` is now the only file with DB host/user/password/name** (8 profiles, e.g. `mudsborg__gsumer`,
+  `goodpickborg__goodpickborg`, `hypatias_chat__root`). Helpers: `db_cred($profile,$field)`,
+  `db_connect_legacy($profile[,$die])` (mysql_*), `db_connect_mysqli($profile)` (`new mysqli`),
+  `db_connect_mysqli_proc($profile)` (`mysqli_connect`). Any value can be overridden with an env var
+  `DB_<PROFILE>_<HOST|USER|PASS|NAME>` (e.g. `DB_MUDSBORG__GSUMER_PASS`), so the password can be taken out of the code.
+- 77 files rewritten: inline `$HOST/$USER/$PASS` + `mysql_connect` + `mysql_select_db` blocks, `new mysqli(...)`,
+  `mysqli_connect(...)` and the `dbConfig` class now just call the helpers. Root `config.php`, `admin/support/config.php`,
+  `user/config.php` etc. load `db_config.php` the same way.
+- Different apps use different databases/users (`mudsborg`, `goodpickborg`, `hypatias_chat`, `management`), so each file keeps
+  the profile it used before - the effective connection is unchanged. Merging them into one connection would change which
+  database a page talks to.
+- Old passwords that were left in commented-out code were replaced with `***REDACTED***` (13 files).
+- NOT touched: SMS-gateway `$password` values (`partners/*`, `superadmin/*`, `admin/inventory/*`) - they are not DB credentials.
+- `new mysqli()` in `ssp.class.php` (datatables example) / PDO example are library demo code.
+- The previous commit on GitHub (`aa3af25`) still contains the old passwords in its history -> rotate the DB passwords.

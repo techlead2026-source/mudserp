@@ -1,4 +1,4 @@
-<?php require_once __DIR__.'/../../mysql_compat.php'; /* PHP8 mysql_* compat */
+<?php require_once __DIR__.'/../../db_config.php'; require_once __DIR__.'/../../mysql_compat.php'; /* PHP8 mysql_* compat */
 //date_default_timezone_set('Asia/Calcutta');
 date_default_timezone_set('Asia/Kolkata');
 define('SERVER_DATE_TIME',date('Y-m-d H:i:s'));
@@ -7,19 +7,9 @@ session_start();
 ignore_user_abort(true);
 $ht=$_SERVER['HTTP_HOST'];
 $iplp = gethostbyname($ht);
-$HOST = 'localhost'; 
-$USER = 'goodpickborg';
-$PASS = 'goodpick@123';
+$db = db_connect_legacy('goodpickborg__goodpickborg');
 
-$db = mysql_connect($HOST, $USER, $PASS) or die (mysql_error($db));
-mysql_select_db('goodpickborg', $db) or die (mysql_error($db));
-
-$servername = "localhost";
-$username = "goodpickborg";
-$password = "goodpick@123";
-$dbname = "goodpickborg";
-// Create connection
-$conn = new mysqli($servername, $username, $password, $dbname);
+$conn = db_connect_mysqli('goodpickborg__goodpickborg');
 
 // Check connection
 if ($conn->connect_error) {

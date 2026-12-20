@@ -27,7 +27,7 @@ $aa=file_get_contents($url);
 {
 $domain="smsby2.in";//set your domain here
 $username="mdlusm";//set your username here
-$password="1234";//set your password here
+$password="***REDACTED***";//set your password here
 $route="T";//set your route here
 $sender="MDLUSM";//set your sender id here
 $url="http://$domain/sendsms.php?username=$username&password=$password&sender=$sender&mobile=".urlencode($number)."&message=".urlencode($msg)."&route=$route";
