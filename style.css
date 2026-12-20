@@ -1,0 +1,451 @@
+/*
+Theme Name: FLATI - Version: 3 Blue
+Description:  Designed by Vivek Singh Bisht.
+Author:  Jo
+Purchase:  http://themeforest.net/user/josweb
+01. GENERAL STYLING
+02. MENU
+03. INDEX PAGES
+04. PAGES
+	0I:	TEAM
+	II:	ABOUT
+	III:SERVICES
+	IV: TESTIMONIALS
+	V:	BLOG
+	VI: CONTACT
+	VII:FOOTER
+05: PORTFOLIO, CAROUSEL & THUMB CAROUSELS
+06: 404 PAGE, PRICING TABLE, SKILLS BAR, ACCORDIAN, TABS, TOOLTIPS
+07. CSS3 ANIMATIONS
+08. MEDIA QUERIES
+*/
+/* http://meyerweb.com/eric/tools/css/reset/ 
+   v2.0 | 20110126
+   License: none (public domain)
+*/
+
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed, 
+figure, figcaption, footer, header, hgroup, 
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: 100%;
+	font: inherit;
+	vertical-align: baseline;
+}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, 
+footer, header, hgroup, menu, nav, section {
+	display: block;
+}
+body {
+	line-height: 1.4;
+	font-family: 'Open Sans', sans-serif;
+	color: #79829F;
+	font-weight: 100;
+
+}
+ol, ul {
+	list-style: none;
+}
+blockquote, q {
+	quotes: none;
+}
+blockquote:before, blockquote:after,
+q:before, q:after {
+	content: '';
+	content: none;
+}
+table {
+	border-collapse: collapse;
+	border-spacing: 0;
+}
+/***GENERAL STYLING***/
+h1, h2, h3, h4, h5, h6
+{
+	font-family: Arial, Helvetica, sans-serif;
+	font-weight: 100;
+	color: #4F6B83;
+}
+h1{ font-size: 30px; line-height: 40px; }
+h2{ font-size: 28px; line-height: 28px; }
+h3{ font-size: 24px; line-height: 25px; }
+h4{ font-size: 20px; line-height: 25px; }
+h5{ font-size: 18px; line-height: 22px; }
+h6{ font-size: 16px; line-height: 22px; }
+p{ color: #79829F; font-size: 15px;}
+.btn{ 
+	border:0;
+	-webkit-transition:background-color .4s ease-in;
+    -moz-transition:background-color .4s ease-in;
+    -o-transition:background-color .4s ease-in;
+    transition:background-color .4s ease-in;
+}
+
+
+.btn-custom{ font-size:14px; padding:12px 15px 14px; margin-top:10px; }
+.btn-rounded{ -webkit-border-radius: 5px; -moz-border-radius: 5px; border-radius: 5px; }
+.btn-primary { background-color:#2BA6CB; border:0;}
+.btn-primary:hover { background-color:#323A45;}
+.btn-inverse { background-color:#323A45;}
+.btn-inverse:hover { background-color:#3e4957;}
+.btn:visited, .btn:focus { color:#fff; }
+.section-padding
+{
+	padding: 60px 0px;
+}
+.pad15
+{
+	padding-top: 15px;
+}
+.pad10
+{
+	padding-top: 10px;
+}
+.pad20
+{
+	padding-top: 20px;
+}
+.pad25
+{
+	padding-top: 25px;
+}
+.pad-bt15
+{
+	padding-bottom: 15px;
+}
+.no-padding-top{
+	padding-top: 0px;
+}
+/***MENU***/
+#main-header
+{
+	background-color: #FFF;
+	border-bottom: 1px solid rgba(85, 85, 85, 0.09);
+}
+.navbar-default {
+    background-color: #FFF;
+    border: 0px;
+    border-radius: 0px;
+    min-height: inherit;
+    margin-bottom: 0px;
+    padding: 15px 0px;
+}
+.navbar-default .navbar-brand {
+    height: inherit;
+    padding: 0px;
+    padding-left: 30px;
+    font-size: 25px;
+    padding-top:15px;
+}
+.navbar-default .navbar-nav > .active > a,.navbar-default .navbar-nav > .active > a:hover, .navbar-default .navbar-nav > li > a:hover
+{
+	background-color: transparent;
+	color: #4F6B83;
+    padding-right:20px;
+}
+.navbar-default .navbar-nav > li > a, .dropdown-menu > li > a
+{
+	text-transform: uppercase;
+	font-size: 12px;
+	color: #79829F;
+}
+.free-btn, .login-btn
+{
+	width: 100px;
+	text-align: center;
+}
+.free-btn
+{
+	background-color: #21988d;
+	color: #fff !important;
+    width: 100px;
+}
+.free-btn:hover, .free-btn:focus
+{
+	background-color: rgba(231, 76, 60, 0.59) !important;
+}
+.login-btn:hover, .login-btn:focus
+{
+	background-color: rgba(44, 62, 80, 0.59) !important;
+}
+.login-btn
+{
+	background-color: #217ba5;
+	color: #fff !important;
+	margin-right: 10px;
+	margin-left: 20px;
+}
+.dropdown a i
+{
+	padding-left: 5px;
+}
+.navbar-default .navbar-nav > .open > a, .navbar-default .navbar-nav > .open > a:focus, .navbar-default .navbar-nav > .open > a:hover {
+	background-color: transparent;
+	color: #4F6B83;
+}
+.dropdown-menu > li > a:focus, .dropdown-menu > li > a:hover {
+    color: #4F6B83;
+    background-color: transparent;
+}
+.about-info
+{
+	border-bottom: 1px solid rgba(85, 85, 85, 0.09);
+	float: left;
+	padding-bottom: 60px;
+}
+/****cta-2****/
+#cta-2
+{
+	background: url('img/cta-bg.jpg') no-repeat fixed 0% 0% / 100% 100%;
+}
+.cta2-head
+{
+	color: #fff;
+	font-family: 'Raleway', sans-serif;
+	font-size: 45px;
+	line-height: 1.2;
+}
+.button_slider
+{
+	display: inline-block;
+	background-color: #00BB9C;
+	padding: 8px 16px;
+	color: #FFF;
+	border-radius: 5px;
+}
+.button_slider_02 i
+{
+	padding-left: 10px;
+}
+.button_slider_02
+{
+	display: inline-block;
+	background-color: #ffffff;
+	padding: 8px 16px;
+	color: #00BB9C;
+	border-radius: 5px;
+	margin-left: 3px;
+}
+.button_slider:hover
+{
+	background-color: #fff;
+	color: #00BB9C;
+	transition: 0.2s linear background-color;
+	border-radius: 5px;
+}
+.button_slider i
+{
+	padding-left: 10px;
+}
+.cta2-par
+{
+	color: #fff;
+	font-family: 'Raleway', sans-serif;
+	font-weight: 100;
+	padding: 15px 0px 20px;
+}
+.attachment_28 { background-color:blue; width:1020px; float:left;}
+.wp-image-28 { width:100px; float: left; margin:0 10px;}
+.btn-cta2
+{
+	display: inline-block;
+	background-color: #00BB9C;
+	padding: 8px 16px;
+	font-weight: #fff;
+	color: #fff;
+}
+.btn-cta2:hover
+{
+	text-decoration: none;
+	color: #fff;
+}
+.btn-cta2 i
+{
+	padding-left: 5px;
+}
+/*****************************
+intro
+******************************/
+.wrap_text
+{
+	padding: 100px 80px;
+	background-color: #003056;
+}
+.comment
+{
+	padding-bottom: 20px;
+	line-height: 1.8;
+}
+.comment i
+{
+	display: block;
+	padding: 10px 0px;
+	color: #00BB9C;
+}
+.blue
+{
+	background-color: #00A1D9;
+	color: #fff;
+}
+.wrap_tran, .wrap_blog
+{
+	padding: 40px 0px;
+	margin-bottom: 30px;
+	cursor: pointer;
+	transition: 0.2s linear background-color;
+}
+.wrap_tran:hover, .wrap_blog:hover
+{
+	background-color: rgba(0, 161, 217, 0.66);
+	transition: 0.2s linear background-color;
+}
+.wrap_tran i
+{
+	font-size: 60px;
+	color: #F2D03B;
+}
+.dis-block
+{
+	display: block;
+}
+.train-text
+{
+	color: #fff;
+	padding-bottom: 34px;
+}
+.wrap_blog h2
+{
+	color: #fff;
+	padding-bottom: 20px;
+}
+.wrap_blog h3{
+	font-size: 20px;
+	color: #fff;
+}
+.btn-yellow
+{
+	width: 150px;
+	margin: 30px auto 13px;
+	background-color: #F2D03B;
+	color: #FFF;
+	transition: 0.2s linear background-color;
+}
+.btn-yellow:hover
+{
+	background-color: #fff;
+	color: #F2D03B;
+	transition: 0.2s linear background-color;
+}
+/*******************************************
+footer
+********************************************/
+#footer-top {
+    background-color: #217ba5;
+}
+.footer-head h3 {
+    font-family: "Raleway",sans-serif;
+    font-size: 16px;
+    font-weight: 100;
+    color: #ffffff;
+    text-transform: uppercase;
+    padding-bottom: 25px;
+}
+.usm-info p {
+    font-size: 14px;
+    color: #ffffff;
+    font-weight: 200;
+    padding: 15px 100px 0px 0px;
+}
+.link-item li a {
+    color: #ffffff;
+    line-height: 1.4;
+    font-size: 14px;
+}
+.link-item li a {
+    color: #ffffff;
+    line-height: 1.4;
+    font-size: 14px;
+}
+.input-btn input {
+    border: 0px none;
+    width: 70%;
+    height: 40px;
+    padding-left: 10px;
+}
+.input-btn button {
+    border: 0px none;
+    width: 29%;
+    height: 40px;
+    background-color: #00BB9C;
+    color: #FFF;
+    margin-right: -1px;
+}
+.link-item li a i {
+    font-size: 10px;
+    padding-right: 10px;
+    color: #ffffff;
+}
+.footer-par {
+    color: #ffffff;
+}
+.footer-line {
+    background-color: #21988d;
+    padding: 30px 0px;
+}
+/****************modal box**********/
+.form-title
+{
+	font-size: 25px;
+	text-transform: uppercase;
+}
+.login-modal .modal-dialog
+{
+	width: 360px;
+	margin: 7% auto;
+}
+.padtrbl
+{
+	padding: 0px;
+	padding: 20px;
+}
+.login-modal .modal-dialog .modal-content
+{
+	border-radius:0px;
+}
+.login-box-msg, .register-box-msg {
+    margin: 0px;
+    text-align: center;
+    padding: 0px 20px 20px;
+}
+.form-control {
+    border-radius: 0px;
+    box-shadow: none;
+    border-color: #D2D6DE;
+}
+.btn.btn-flat {
+    border-radius: 0px;
+    box-shadow: none;
+    border-width: 1px;
+}
+
+.input-group .xyabc{
+	positon:absolute;
+	margin-left:5px;
+	margin-top:-3px;
+}
+
+.ddsh {
+	display:none;
+}

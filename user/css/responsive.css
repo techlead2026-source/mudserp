@@ -1,0 +1,60 @@
+@media only screen and (max-width: 600px) {
+	
+	.navbar-custom-menu .navbar-nav>li>a{
+		padding-top: 6px;
+		padding-bottom: 6px; 
+	}
+	.sidebar-toggle{
+		position: absolute;
+    	top: -50px;
+    	background-color: #444 !important;
+    	padding: 9px 18px !important;
+	}
+	.navbar-custom-menu .fa-lock, 
+	.navbar-custom-menu .fa-cubes{
+		position: absolute;
+	    top: -114px;
+	    font-size: 20px;
+	    right: 0px;
+	    background-color: #444;
+	    padding: 15px 18px;
+	}
+	.navbar-custom-menu .fa-caret-down,
+	.navbar-custom-menu .title{
+		display: none;
+	}
+	.content-bar{
+		margin-top: 20px;
+	}
+	.main-sidebar{
+		margin-top: 20px;
+	}
+	.breadcrumb{
+		margin-bottom: 5px;
+	}
+	.sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > a > span:not(.pull-right), 
+	.sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > .treeview-menu{
+		display: inline-block !important;
+		left: 40px;
+	}
+	.sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > a > span:not(.pull-right), 
+	.sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > .treeview-menu{
+		position: relative;
+	    width: 99% !important;
+	    left: 0px;
+	}
+	.nav>li>a{
+		padding: 10px 8px;
+	}
+	.user-panel{
+		padding: 15px 10px;
+	}
+	
+	.main-header .logo{
+		width: 80%;
+    	margin: 0 auto;
+	}
+	.skin-green-light .main-header .navbar .dropdown-menu li a{
+		color: #444;
+	}
+}

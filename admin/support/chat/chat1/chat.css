@@ -1,0 +1,81 @@
+
+/* 
+    Created on : Apr 20, 2015, 12:29:53 PM
+    Author     : Indrajeet Gupta
+*/
+#bg
+{
+ position: relative;
+ width: 1000px;
+ 
+ margin-left: auto;
+ margin-right: auto;
+}
+#header_left
+{
+    position: absolute;
+    background-color: beige;
+    width: 700px;
+    height: 60px;
+    left: 0px;
+    top:0px;
+    
+}
+#header_right
+{
+    position: absolute;
+ background-color: lightcyan;   
+ right: 0px;
+ width: 300px;
+ top: 0px;
+ height: 60px;
+}
+
+
+#chat_message
+{
+    position: absolute;
+    top: 70px;
+    width: 700px;
+    left: 0px;
+    height: 500px;
+ overflow-y:scroll;   background-color: aquamarine;
+}
+
+#onlinet_users
+{
+    position: absolute;
+    top: 70px;
+    width: 300px;
+    right:  0px;
+    height: 500px;
+    background-color: aqua;
+}
+#enter_text
+{
+    position: absolute;
+    top: 580;
+    left: 0px;
+    width: 700px;
+    height: 50px;
+    background-color: chartreuse;
+    padding-top: 20px;
+    
+ }
+ #button
+{
+    position: absolute;
+    top: 580;
+    right: 0px;
+    width: 300px;
+    height: 50px;
+    background-color: coral;
+    padding-top: 20px;
+    
+    }
+
+
+
+
+
+

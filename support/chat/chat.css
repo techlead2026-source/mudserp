@@ -1,0 +1,142 @@
+
+/* 
+    Created on : Apr 20, 2015, 12:29:53 PM
+    Author     : Indrajeet Gupta
+*/
+
+.chat-header
+{
+	padding:10px 0px;
+	background:#509de1;
+	color:#fff;
+}
+.chat-content
+{
+	background-color: #f1f5f8;
+}
+.chat-list-info
+{
+	background-color: #f1f5f8;
+}
+.chat-content ul
+{
+ list-style: none;
+ padding:0px;
+}
+.chat-content ul li
+{
+ margin: 8px;
+ display: block;
+}
+.left-chat
+{
+ background-color: #4F9DE2;
+color: #fff;
+width: 75%;
+float: left;
+padding: 8px;
+border-radius: 8px;
+text-align: left;
+}
+.right-chat
+{
+ background-color: #C8D5DD;
+ width: 75%;
+ float: right;
+ padding: 8px;
+ color: #444;
+ border-radius: 8px;
+ text-align: left;
+}
+.time-info
+{
+ display: block !important;
+ padding: 5px;
+     text-align: right;
+    font-size: 10px;
+    padding-right: 10px; 
+ 
+}
+.time-info span
+{
+ padding-right:5px;
+}
+.time-right
+{
+ display: inline-block;
+ float: right;
+ font-size: 14px;
+}
+.chat-list-info ul
+{
+	list-style: none;
+	padding: 0px;
+}
+.chat-list-info ul li a
+{
+ display: block;
+ padding: 8px;
+ border-bottom: 1px solid rgba(204, 204, 204, 0.26);
+ text-decoration: none;
+ color:#444;
+ text-align: left;
+}
+.chat-list-info ul li a:hover, .chat-list-info ul li a:focus
+{
+ background-color: #FFF;
+}
+.chat-list-info ul li a i
+{
+ color: #C8D5DD;
+ font-size: 10px;
+ text-align: center;
+ padding-right: 20px;
+}
+.blue
+{
+ color: #4F9DE2 !important;
+}
+.chocolate
+{
+ color: #4CAF50 !important;
+}
+.green
+{
+ color: grey !important;
+}
+.user_chat_id
+{
+ float: right;
+}
+.click-box
+{
+ height: 40px;
+ background-color: #509de1;
+ line-height: 40px;
+ text-align: center;
+ color: #fff;
+}
+
+.type-box
+{
+ height: 47px;
+ background-color: #509de1;
+}
+.type-box input[type="text"]
+{
+ width: 69%;
+ height: 100%;
+ /*border-width: 1px 0px 1px 0px;*/
+ padding-left: 15px;
+}
+.type-box input[type="button"]
+{
+ width: 30%;
+ height: 100%;
+ border: 0px;
+ background:none;
+ color: #fff;
+ cursor: pointer;
+ 
+}
+

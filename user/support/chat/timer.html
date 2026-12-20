@@ -1,0 +1,42 @@
+
+<html>
+    <head>
+        <title>Clock</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+
+<script type="text/javascript">
+
+function getTime()
+{
+    var abc=new XMLHttpRequest();
+    abc.open("GET","timer.php",true);
+    
+    abc.onreadystatechange=function (){getTimeResponse(abc)};
+    abc.send(null);
+    
+}
+function getTimeResponse(abc)
+{
+    
+    document.getElementById("gettime").innerHTML=(abc.responseText);
+}
+
+function timeup()
+{
+    
+     window.location.href = "index.php";
+}
+getTime();
+setInterval('getTime()',1000);
+setInterval('timeup()',10800000);
+</script>
+
+        
+    </head>
+    
+    <body>
+        <div id="gettime" ></div>
+    </body>
+</html>

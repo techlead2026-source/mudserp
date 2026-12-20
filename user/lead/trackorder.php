@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<?php
+include_once('chklogin.php');
+if ($val == 1) {
+    
+visited($_SERVER['REMOTE_ADDR'], 'Visited:Inventory Manager/Manager Inventory/Add Inventory Page ', $_SERVER['REQUEST_URI'], $_SERVER['HTTP_REFERER']); 	 	 
+
+    $qrycat="select distinct(product) from track_order where user_id = '".$_SESSION['user_id']."' and company='".$_SESSION['company']."' order by sno";
+    $rscat = mysql_query($qrycat) or die (mysql_error($db));
+    $product_name='';
+        while($rowcat = mysql_fetch_assoc($rscat))
+        {
+          $product_name.='<option value="'.$rowcat['product'].'">'.$rowcat['product'].'</option>';
+        } 
+    $qrycat1="select distinct(distributor) from track_order where user_id = '".$_SESSION['user_id']."' and company='".$_SESSION['company']."' order by sno";
+    $rscat1 = mysql_query($qrycat1) or die (mysql_error($db));
+    $Distributor='';
+        while($rowcat1 = mysql_fetch_assoc($rscat1))
+        {
+          $Distributor.='<option value="'.$rowcat1['distributor'].'">'.$rowcat1['distributor'].'</option>';
+        } 
+ 
+//visited($_SERVER['REMOTE_ADDR'], 'Inventory Manager/Inventory Added', $_SERVER['REQUEST_URI'], $_SERVER['HTTP_REFERER']); 	 	 
+			 
+
+    
+//--------- HEAD , HEADER , & SIDEBAR PAGE INCLUDE --------------//  
+//---------------------------------------------------------------// 
+/* ------------- */ include_once("head.php");  /* ---------- */
+/* ------------- */ include_once("header.php");  /* ---------- */
+/* ------------- */ include_once("sidebar.php");  /* ---------- */
+//==============================================================// 
+ ?>
+<!----------------------- Start : Your page Content ----------------------->
+ <div style="min-height: 903px;" class="content-wrapper">
+        <section class="content-bar">
+          <ol class="breadcrumb">
+            <li><a href="../index.php"><i class="fa fa-home"></i>Dashboard</a></li>
+            <li><a href="index.php"><i class="fa fa-cubes"></i>Inventory & SCM</a></li>
+            <li class="active">Track Order</li>
+          </ol>
+        </section>
+        <section class="content-header">
+          <h1>Track  Order</h1>
+        </section>
+        <div class="col-md-12 col-sm-12 col-xs-12">
+               <form class="mart15" method="post" action="trackorder.php?p=1">
+                           
+                            <div class="col-md-2 no-padd-rht">
+                                <div class="form-group">
+                                    <select name="Distributor"  class="form-control">
+                                    <option value="">Select Distributor</option>
+                                    <?php echo $Distributor ?></select>
+                                </div>
+                            </div>
+                            <div class="col-md-2 no-padd-rht">
+                                <div class="form-group">
+                                    <select name="product_name"  class="form-control">
+                                    <option value="">Select Products Name</option>
+                                    <?php echo $product_name ?></select>
+                                </div>
+                            </div>
+                            <div class="col-md-2 no-padd-rht">
+                                <div class="form-group">
+                                    <select name="status"  class="form-control">
+                                        <option value="">Select Status</option>
+                                        <option value="New">New</option>
+                                        <option value="Confirmed">Confirmed</option>
+                                        <option value="Shipped">Shipped</option>
+                                        <option value="Delivered">Delivered</option>
+                                        <option value="Invoiced">Invoiced</option>
+                                        <option value="Received">Received</option> 
+                                    </select>
+                                </div>
+                            </div>
+                   <div class="col-md-2 no-padd-rht">
+                                <div class="form-group">
+                                    <input type="text" name="s_date" id="s_date" class="form-control" placeholder="Select Start Date">
+                                </div>
+                            </div>
+                            <div class="col-md-2 no-padd-rht">
+                                <div class="form-group">
+                                   <input type="text" name="e_date" id="e_date" class="form-control" value="<?php echo date("d-m-Y"); ?>" placeholder="Select End Date">
+                                </div>
+                            </div>
+							<div class="col-md-1">
+                                <div class="form-group">
+                                    <input type="submit" name="search" value="Search" class="btn blue">
+                                </div>
+                            </div>
+                        </form> 
+
+        </div>
+        <section class="tab-info">
+          <div class="container-fluid">
+            <div class="row">
+                  <div class="col-md-12 col-sm-12 col-xs-12"><div class="portlet box yellow">
+                    <div class="portlet-title">
+                      <div class="caption">
+                        <i class="fa fa-cubes"></i>Track  Order
+                      </div>
+                    </div>
+                    <div class="portlet-body form">
+                      <!-- BEGIN FORM-->
+                    <form method="post" action="neworder.php?p=1" class="form-horizontal">
+                        <div class="form-body"> 
+                        <div class="table-scrollable">
+                            <table class="table table-hover">
+                                <tr> 
+                                    <th>Order Id</th>
+                                    <th>Distributor</th>                                    
+                                    <th>Product Name</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>status</th>
+                                    <th>Action</th>
+                                </tr>
+                                <?php 
+                                if($_GET['od_status'] != '')
+                                {
+                                    $aav= "status = '".$_GET['od_status']."' and"; 
+                                }
+                               if(isset($_POST['search']))
+                                {
+                                   if($_POST['s_date'] !='')
+                                   {
+                                     $s_date = $e_date = date('Y-m-d',strtotime($_POST['s_date']));  
+                                   }
+                                   $s_date = date('Y-m');
+                                   $s_date =$s_date."-01";
+                                           
+                                           $e_date = $e_date = date('Y-m-d',strtotime($_POST['e_date']));
+                                    //$cashinv = $_POST['cashinv'] != "" ? ($_POST['cashinv'] == 1 ? "and customer == 'CASH'"  : "customer != 'CASH'") : "";
+                                    $aaa="date between '".$s_date."' and '".$e_date."' and Distributor like '%".$_POST['Distributor']."%' and product like '%".$_POST['product_name']."%' and status like '%".  mysql_real_escape_string($_POST['status'])."%' and company='".$_SESSION['company']."'";
+
+                                }
+                                else {
+                                    $aaa="company='".$_SESSION['company']."'";
+
+                                }
+                    $qrytrans="select * from track_order where user_id = '".$_SESSION['user_id']."' and  $aav $aaa  order by sno desc";
+                        $result1=  mysql_query($qrytrans);          
+                        $a = mysql_num_rows($result1);
+                        $max= ceil($a/15);
+                        if (isset($_GET['p']))
+                           { 
+                            if ($_GET['p']<1)
+                                { $p=1; }
+                                else{
+                            $p= $_REQUEST['p']; }}
+                        else
+                           { $p=1; }
+
+                        if ($p>=$max)
+                           { if ($p==1)
+                                { $q=$r=1; }
+
+                             else
+                                { $q= $p-1;
+                                  $r= $p;
+                                        }
+                           }
+                        elseif ($p=="1") 
+                               { $q= $p;
+                                 $r= $p;
+                               } 
+                        else 
+                           { $q= $p-1;
+                             $r= $p;
+                           }
+
+                        $s=($p-1)*15;
+                        $t=($r*15);
+                        $qrydist="select * from track_order where user_id = '".$_SESSION['user_id']."' and $aav $aaa order by sno desc limit $s,15";
+//                                 $qrydist="select * from track where company='".$_SESSION['company']."';";
+                                $rsdist = mysql_query($qrydist) or die (mysql_error($db));
+                                $dist='';
+                                $i=1;
+                                $o=0;
+                                  while($rowdist = mysql_fetch_assoc($rsdist))
+                                  {
+                                      $j = (($_REQUEST['p'] - 1) * 15) + $i;
+                                      echo "<tr>";
+                                      echo "<td>".$rowdist['order_id']."</td>";
+                                      echo "<td>".mb_substr($rowdist['distributor'],0,20)."</td>";                                      
+                                      echo "<td>"; 
+//                                     echo  wordwrap($sdfdf, 2);
+                                     echo mb_substr($rowdist['product'],0,20);
+                                              echo "</td>";
+                                      echo "<td>".$rowdist['quantity']."</td>";
+                                      echo "<td>".$rowdist['price']."</td>";
+                                      echo "<td>".$rowdist['balance']."</td>";
+                                      echo "<td>".$rowdist['date']."</td>";
+                                      echo "<td>".$rowdist['status']."</td>";
+                                      echo "<td>"
+                                      . "<a href='update_track_order.php?id=".$rowdist['sno']."' class='btn btn-default btn-xs'><i  class='fa fa-pencil'></i></a> "
+                                      . "<a href='delete_track_order.php?id=".$rowdist['sno']."' class='btn btn-default btn-xs'><i  class='fa fa-trash-o'></i></a>"
+                                              . "</td>";
+                                      echo "</tr>"; 
+                                  $i++;
+                                        
+                                  }
+                                
+                                ?>
+                            </table>
+                        </div>
+                            <!-- Pagination code starts-->
+                                                          <div class="row">
+                                    <div class="col-md-5 col-sm-12">
+                                        <div aria-live="polite" role="status" id="sample_1_info" class="dataTables_info">
+                                            <?php $start = $s + 1;
+                                            if ($a > $start + 15) {
+                                                $end = $start + 14;
+                                            } else {
+                                                $end = $a;
+                                            } echo "Showing $start to $end of $a entries"; ?>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-7 col-sm-12">
+                                        <div id="sample_1_paginate" class="dataTables_paginate paging_bootstrap_full_number">
+                                            <ul style="visibility: visible;" class="pagination">
+    <?php
+    $change = "http://" . $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'];
+    $pag = 'p=' . $_REQUEST['p'];
+    $lop = $_REQUEST['p'] - 1;
+    $pop = $_REQUEST['p'] + 1;
+    $amla = 'p=' . $lop;
+    $amlp = 'p=' . $pop;
+    $frt = 'p=1';
+    $lst = 'p=' . $max;
+
+    echo "<li class='prev'><a href='" . str_replace($pag, $frt, $change) . "' title='First'><i class='fa fa-angle-double-left'></i></a></li>";
+    if ($_REQUEST['p'] > 1) {
+
+        echo"<li class='prev'><a href='" . str_replace($pag, $amla, $change) . "' title='Prev'><i class='fa fa-angle-left'></i></a></li>";
+    }
+    for ($i = 1; $i <= $max; $i++) {
+        if ($i >= ($_REQUEST['p'] - 4) && $i <= ($_REQUEST['p'] + 4)) {
+            $pag = 'p=' . $_REQUEST['p'];
+            $aml = 'p=' . $i;
+            if ($i == $_REQUEST['p']) {
+                $active = 'active';
+            } else {
+                $active = '';
+            }
+            echo"<li class=$active><a href='" . str_replace($pag, $aml, $change) . "'>";
+            echo $i;
+
+            echo "</a></li>";
+        }
+    }
+
+    if ($_REQUEST['p'] < $max) {
+        echo "<li class='next'><a href='" . str_replace($pag, $amlp, $change) . "' title='Next'><i class='fa fa-angle-right'></i></a></li>";
+    }
+
+    echo "<li class='next'><a href='" . str_replace($pag, $lst, $change) . "' title='Last'><i class='fa fa-angle-double-right'></i></a></li>";
+    ?>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                          <!-- Pagination code ends -->
+                        </div>
+                      </form>
+                      <!-- END FORM-->
+                    </div>
+                  </div>
+                </div>
+          </div>
+        </section>
+      </div>
+<script>
+$(function() {
+$('#s_date').datepick({dateFormat: 'dd-mm-yyyy'});
+$('#e_date').datepick({dateFormat: 'dd-mm-yyyy'});
+$('#s_date').datepick();
+$('#e_date').datepick();
+});
+</script>
+ <?php include_once("footer.php"); ?>
+
+    <?php
+} //end of check login if condition
+?>

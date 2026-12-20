@@ -1,0 +1,164 @@
+
+body{overflow-x: hidden;}
+
+table{
+    border: 1px solid #ccc;
+}
+
+.breadcrumb-item {
+  padding: 16px 20px !important;
+}
+
+.content-header {
+  padding: 0px !important;
+}
+
+.
+
+.breadcrumb-item {
+  padding: 7px 20px !important;
+}
+
+.main-header.navbar.navbar-expand.navbar-white.navbar-light {
+  background: #00a65a;
+}
+
+.navbar-light .navbar-nav .nav-link{
+    color: #fff !important;
+font-weight: 800 !important;
+}
+
+.navlist ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #333;
+}
+.navlist {
+  margin-left: -24px !important;
+}
+
+.navlist li {
+  float: left;
+  color: #000;
+  list-style: none;
+}
+
+.sndnavactive {
+  background: #f4f6f9;
+}
+
+.navlist li a {
+  display: block;
+  color: white;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+
+.sndnav{
+    background-color: #fff;
+}
+.navlist li a {
+  color: #4a4a4a !important;
+font-weight: 700;
+font-size: 16px;
+}
+
+.fa.fa-ellipsis-v {
+  background: #f4f6f9;
+  padding: 6px;
+  border-radius: 43px;
+  font-size: 19px;
+  width: 28px;
+  height: 28px;
+  text-align: center;
+  margin-top: 13px;
+}
+
+
+
+.icnimg{
+    height: 21px;
+margin-top: 19px;
+border: 1px solid gray;
+border-radius: 14px;
+padding: 2px 2px;
+}
+
+.menulink{
+    padding: 0px 0px !important;
+    margin-top: 0px 0px !important;
+}
+
+
+.user-panel img {
+  height: auto;
+  width: 3.1rem !important;
+}
+
+.algncenter{
+margin-left: 3px !important;}
+
+.sidemenu{
+  float: right !important;
+}
+
+.dropdown-menu.show {
+  position: absolute !important;
+  transform: translate3d(-5px, 38px, 0px);
+  top: 0px !important;
+  left: -30px !important;
+  will-change: transform !important;
+}
+
+.mart10 {
+  margin: 0px 10px;
+}
+
+.padd {
+  padding: 10px 0px;
+}
+
+.fa.fa-fast-forward {
+  float: right;
+  margin-top: 6px;
+}
+
+.page{
+  text-align: center;
+}
+
+.no-margin-left {
+  margin-left: 13px !important;
+  padding: 0px 0px;
+}
+
+.side-el{
+ background: #f4f6f9;
+padding: 6px;
+border-radius: 43px;
+font-size: 14px !important;
+width: 25px;
+height: 25px !important;
+text-align: center;
+margin-top: 0px !important;
+}
+
+.filbutton {
+  margin-top: -6px;
+}
+
+
+.fa.fa-info-circle.fa-2x{
+position: relative !important;
+top: 5px !important;
+color: black !important;}
+
+.list-unstyled li {
+   border-bottom: 1px solid #e4e4e4;
+  min-width: 12rem !important;
+  padding: 4px 16px;
+}

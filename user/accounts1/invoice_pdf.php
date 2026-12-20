@@ -1,0 +1,48 @@
+<?php 
+		include_once('chklogin.php');
+	  
+	  $qrytra="select * from invoice where invoice_no='".$_REQUEST['nid']."' and invoice_to<>'CASH' and company='".$_SESSION['company']."'";
+      $rstr = mysql_query($qrytra) or die (mysql_error($db));
+      $rst = mysql_fetch_array($rstr);
+	  $name = $rst['invoice_to'];
+	  
+	  $qrytra1="select address from customer where name='".$name."' and company='".$_SESSION['company']."'";
+      $rstr1 = mysql_query($qrytra1) or die (mysql_error($db));
+      $rst1 = mysql_fetch_array($rstr1);
+	  
+	  $qrytra2="select * from user where level='admin' and company='".$_SESSION['company']."'";
+      $rstr2 = mysql_query($qrytra2) or die (mysql_error($db));
+      $rst2 = mysql_fetch_array($rstr2);
+set_time_limit(60);
+include("../../admin/mpdf/mpdf.php");
+set_time_limit(60);
+//$mpdf=new mPDF('win-1252','A4','','',30,25,10,10,25,05);//A4 page in portrait for landscape add -L.
+$mpdf = new mPDF('win-1252' , 'A4' , '' , '' , 10 , 10 , 5 , 5 , 0 , 0); 
+$mpdf->SetHeader('');
+$mpdf->SetTitle('Invoice');
+$mpdf->setFooter('{PAGENO}');// Giving page number to your footer.
+$mpdf->useOnlyCoreFonts = true;    // false is default
+$mpdf->SetDisplayMode('fullpage');
+// Buffer the following html with PHP so we can store it to a variable later
+ob_start();
+?>
+<?php 
+//$page = "print_invoice.php";
+ $pdf_file_link = $_SERVER['DOCUMENT_ROOT'];
+   $pdf_file_link .= "/admin/accounts/all_pdf/pdf_file.php";
+//   echo $path_link;
+   include_once($pdf_file_link);
+//$page = "../../admin/accounts/all_pdf/pdf_file.php";
+//include ("$page");
+ //This is your php page
+ ?>
+<?php 
+$html = ob_get_contents();
+ob_end_clean();
+// send the captured HTML from the output buffer to the mPDF class for processing
+$mpdf->WriteHTML($html);
+//$mpdf->SetProtection(array(), 'user', 'password'); uncomment to protect your pdf page with password.
+$mpdf->Output('Invoice.pdf','I');
+exit;
+?>
+

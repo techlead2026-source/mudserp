@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<?php  
+include_once('chklogin.php');
+     if ($val==1){
+		$qualified_data="";
+		$qrycat="select qualified_data from custom_lead_status where company_id='".$_SESSION['company_id']."'";
+		$rscat = mysql_query($qrycat) or die (mysql_error($db));
+		while($row_cat = mysql_fetch_assoc($rscat)){
+			$qualified_data = $row_cat['qualified_data'];
+		}
+		$qualified_data = str_replace("[", "(",$qualified_data);
+		$qualified_data = str_replace("]", ")",$qualified_data);
+		if(!empty($qualified_data)){
+			$sqlQlfed = " AND status IN ".$qualified_data."";
+		} else {
+			$sqlQlfed = "";
+		}
+
+
+         $title_1 = $_GET['status'];
+              if(isset($_GET['report_follow']))
+              {
+               $aaa="date(last_update) between '".$_GET['s_date']."' and '".$_GET['e_date']."' and lead_company like '%".$_GET['lead_company']."%' and product like '%". mysql_real_escape_string($_GET['product'])."%' and assign_to like '%". mysql_real_escape_string($_GET['assignTo'])."%' and sno like '%".$_GET['L_id']."%'   and company='".$_SESSION['company']."'";
+				//$sdate=date_create($_GET['s_date']);
+               // $edate=date_create($_GET['e_date']);  
+             }
+			 else{
+                $today=date('Y-m-d');
+				$aaa="  company='".$_SESSION['company']."'";
+				
+				}
+	 	$qrytra2="select * from user where level='admin' and company='".$_SESSION['company']."'";
+        $rstr2 = mysql_query($qrytra2) or die (mysql_error($db));
+        $rst2 = mysql_fetch_array($rstr2);
+		
+/*********************************
+ * BEGIN Company wise Lead Id
+ *********************************/
+$qry_clead_id="SELECT * FROM lead_info where company='".$_SESSION['company']."' $sqlQlfed order by sno";
+$rs_clead_id=  mysql_query($qry_clead_id);
+$ci=1;
+$clead='';
+while ($row_clead_id = mysql_fetch_array($rs_clead_id))
+{
+     $sn= $row_clead_id['sno'];
+    if($ci==1)
+    {
+      
+       $clead_id =array($row_clead_id['sno']=>$ci); 
+       //echo $clead_id[$sn];
+        $clead.='<option value="'.$row_clead_id['sno'].'">'.$ci.'</option>';  
+    }
+    else{
+    $clead_id += array($row_clead_id['sno']=>$ci);
+    //echo $clead_id[$sn];
+    $clead.='<option value="'.$row_clead_id['sno'].'">'.$ci.'</option>';
+    }
+     
+     $ci++;
+}
+//print_r($clead_id);
+/*********************************
+ * END Company wise Lead Id
+ *********************************/
+
+/******************** Date Range for showing************************/
+	//$date1 =  date_format($sdate,'d-M-Y');		// date format 
+	//$date2 =  date_format($edate,'d-M-Y');
+	//if($date1 == $date2) {$msgng = " till date : $date2" ;}
+	//else{$msgng = " from $date1 to $date2" ;}
+/*********************Data Range Closing*************************************/ 
+?>
+<html>
+<head>
+<?php include_once('head.php'); ?>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<style type="text/css" media="screen">
+
+body {
+		margin:0px ;
+		padding:0px;
+
+       	}
+	
+#page {
+
+margin:15px auto;
+	height: 800px;
+	width:768px;
+}
+p {
+	text-align:justify;
+	
+}
+
+.style2 {font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: bold; text-decoration:none; }
+
+#tabulate{
+
+	margin:0px auto;
+	height: 800px;
+	width:768px;
+}
+
+</style>
+
+
+
+</head>
+<body >
+
+<div id="page" >
+    <b>M/S <?php echo $_SESSION['company']; ?></b><br />
+	<?php print_r($rst2['address']); ?><br /><hr /> <br />
+	
+	<div id="tabulate" >
+	<?php
+	$qrytrans="select * from lead_info where $aaa $sqlQlfed order by last_update DESC";
+	// echo $qrytrans;
+      $rstrans = mysql_query($qrytrans, $db) or die (mysql_error($db));
+      echo "<table width='80%' border='0' cellpadding='3px' cellspacing='0' >";
+	  echo '<tr><td colspan="7" align="center"><h3><b>'.$title_1.'</b></h3></td></tr>';
+	  echo "<tr style='height:30px;'><b><th style='text-align:left; width:5%;'>&nbsp;L-ID</th><th style='text-align:left; width:5%;'>T-ID</th><th style='text-align:left;width:15%;'>Contact no.</th><th style='text-align:left; width:18%;'>Contact person</th><th style='text-align:left; width:16%;'>Reporting Date</th><th style='text-align:left; width:14%;'>Assign To</th><th style='text-align:left; width:20%;'>Product/Service</th></b></tr>";
+	  
+      while ($rowtrans = mysql_fetch_array($rstrans))
+	{
+		   
+		$cno=$rowtrans['sno'];
+		echo"<tr><td style='text-align:left;'>".$clead_id[$cno]."</td>";
+		echo "<td style='text-align:left;'> ".$rowtrans['sno']."</td>";
+		//echo "<td style='text-align:left;'> &nbsp;<a href='update_lead.php?id=".$rowtrans['sno']."&p=".$_REQUEST['p']."'><span class='fa fa-edit'></span></a></td>";
+		//echo "<td style='text-align:left;'>".mb_substr($rowtrans['lead_adder'],0,12)."</td>";
+		//echo "<td style='text-align:left;'>".mb_substr($rowtrans['assign_to'],0,12)."</td>";
+		echo "<td style='text-align:left;'>".$rowtrans['contact']."</td>";
+		echo "<td style='text-align:left;'>".$rowtrans['person_name']."</td>";
+		echo "<td style='text-align:left;'>".$rowtrans['date']."</td>";
+		//echo "<td style='text-align:left;'>".$rowtrans['status']."</td>";													// Status
+		// echo "<td style='text-align:left;'>".$rowtrans['next_call']."</td>";												// Follow Up
+		echo "<td style='text-align:left;'>".display_usernamebyuserid($rowtrans['assign_to'])."</td>";												// Assign To
+		//echo "<td style='text-align:center;'><a href=''><span class='fa fa-phone-square' style='color:green;'></span></a></td>"; // Click to call
+		//echo "<td style='text-align:left;'>".$rowtrans['next_call']."</td>";												// Follow Up
+		//echo "<td style='text-align:left;'>".$rowtrans['lead_company']."</td>";											//Company
+		echo "<td style='text-align:left;'>".$rowtrans['product']."</td>";													//Product/Service
+		//echo "<td style='text-align:left;'>".$rowtrans['email']."</td>"; 													//Email	
+		//echo"<td style='text-align:left;'>".$rowtrans['product_s']."</td>";												//Category
+		//echo "<td style='text-align:left;'>".$rowtrans['source']."</td>";													//Source
+		//echo "<td style='text-align:left;'>".$rowtrans['state']."</td>";													//State
+		//echo "<td style='text-align:left;'>".$rowtrans['city']."</td>";													//City
+		//echo "<td style='text-align:left;' title='".$rowtrans['remark']."'>".mb_substr($rowtrans['remark'],0,35)."</td>";  // remark
+		echo "</tr>";
+    
+    
+
+	}
+	
+	echo '<tr><td colspan="7" align="center"><a href="#" onclick="window.print();return false;"><br /><br />Print This Document</a></td></tr>';
+	echo '</table>';
+
+?>
+</div>
+  
+</div>
+</body>
+</html>
+<?php
+}
+	 ?>

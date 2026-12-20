@@ -1,0 +1,3 @@
+company_name,invester_first_name,invester_middle_name,invester_last_name,fh_first_name,fh_middle_name,fh_last_name,address,country,state,district,pin_code,follio_no,account_no,no_of_shares,cruent_share,script_code,iepf/non iepf,Date of Trf
+company1,Testing 1,Testing 1 Middel Name,Testing 1 Last name,Father Testing 1,Father middel Name,Father Last Name,New Delhi ,India,Delhi,Delhi,11039,123456789,1234567890,2,cruent_share,script_code,iepf/non iepf,Date of Trf
+company2,Testing 2,Testing 2 Middel Name,Testing 2 Last name,Father Testing 2,Father middel Name,Father Last Name,New Delhi ,India,Delhi,Delhi,11039,123456789,1234567890,2,cruent_share,script_code,iepf/non iepf,Date of Trf

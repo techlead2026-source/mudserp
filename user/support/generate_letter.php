@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<?php
+include_once('chklogin.php');
+     if ($val==1)
+     {
+// print_r($_SESSION);
+//       print_r($_POST);
+// die;
+
+       // $get_sno_decode = base64_decode($_GET['customer_id']);
+       $get_sno_decode =$_GET['customer_id'];
+
+visited($_SERVER['REMOTE_ADDR'], 'Visited:Support Manager/SLA Page', $_SERVER['REQUEST_URI'], $_SERVER['HTTP_REFERER']);                                 
+
+    if (isset($_POST['submit']))
+         {
+    $qrytransv="select * from support_sla where user_id = '".$get_sno_decode."' and company_id='".$_SESSION['company_id']."'";
+      $rstransv = mysql_query($qrytransv, $db) or die (mysql_error($db));
+      $rowtransv = mysql_num_rows($rstransv);
+      if($rowtransv > 0)
+      {
+      $qryupdate = "update support_sla set sla='".$_POST['editor1']."' where company_id='".$_SESSION['company_id']."' and user_id ='".$_POST['customer_id']."' ";
+      $result = mysql_query($qryupdate, $db) or die(mysql_error($db));
+      }
+      else
+      {
+      $qryupdate = "insert into support_sla (approve_by,sla,company_id,user_id) values('".$_SESSION['user']."','".$_POST['editor1']."','".$_SESSION['company_id']."','".$_POST['customer_id']."')";
+      $result = mysql_query($qryupdate, $db) or die(mysql_error($db));
+      }
+    // print_r($_POST);
+     // echo $qryupdate;
+  //  die;
+      if(isset($result))
+      {
+visited($_SERVER['REMOTE_ADDR'], 'Visited:Support Manager/SLA/SLA Saved', $_SERVER['REQUEST_URI'], $_SERVER['HTTP_REFERER']);                                
+        print'<script>alert ("SLA saved successfully");</script>';  
+      }
+      else
+      {
+        print'<script>alert ("There is some error, please try again");</script>';
+      }
+}
+    $qrytransv="select * from support_sla where company_id='".$_SESSION['company_id']."' and user_id = '".$get_sno_decode."'";
+      $rstransv = mysql_query($qrytransv, $db) or die (mysql_error($db));
+      $rowtransv1 = mysql_fetch_array($rstransv);
+
+    $status_approved = $rowtransv1['approve'];
+
+
+    $variable = array(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15);
+   foreach ($variable as $key => $value) {
+
+    $ticket_id = "ticket_id".$value;
+    $ticket_id = $_POST[$ticket_id];
+
+    $check = "check".$value;
+    $check = $_POST[$check];
+
+    $latter = "latter".$value;
+    $latter = $_POST[$latter];
+
+    if (!empty($ticket_id) and $check == 'on') {
+
+      // print_r($ticket_id);
+
+      // die;
+  $qrytransv="select * from letter_stage2 where ticket_id='".$ticket_id."' ";
+      $rstransv = mysql_query($qrytransv, $db) or die (mysql_error($db));
+    $rowtransv1 = mysql_fetch_array($rstransv);
+	
+	
+	$qry_ticket =
+                "select tkt_id,sub_ticket from support_tktdetails where tkt_id='" .
+                $ticket_id .
+                "' ";
+            ($rs_ticket = mysql_query($qry_ticket, $db)) or
+                die(mysql_error($db));
+            $row_ticket = mysql_fetch_assoc($rs_ticket);
+
+            if ($row_ticket["sub_ticket"]) {
+                if ($row_ticket["sub_ticket"] == " A") {
+                    $tkt_id = $row_ticket["tkt_id"] . $row_ticket["sub_ticket"];
+                } else {
+                    $tkt_id = $row_ticket["sub_ticket"];
+                }
+            } else {
+                $tkt_id = $row_ticket["tkt_id"];
+            }
+
+
+
+    $ticket_id = $rowtransv1['ticket_id'];
+    $st_holder_name = $rowtransv1['1st_holder_name'];
+    $caring_of_1stholder = $rowtransv1['caring_of_1stholder'];
+    $age_1st = $rowtransv1['age_1st'];
+    $adress_1st = $rowtransv1['adress_1st'];
+    $pan_1st = $rowtransv1['pan_1st'];
+    $nd_holder_name = $rowtransv1['2nd_holder_name'];
+    $caring_of_2stholder = $rowtransv1['caring_of_2stholder'];
+    $age_2nd = $rowtransv1['age_2nd'];
+    $adress_2nd = $rowtransv1['adress_2nd'];
+    $pan_2nd = $rowtransv1['pan_2nd'];
+    $rd_holder_name = $rowtransv1['3rd_holder_name'];
+    $caring_of_3stholder = $rowtransv1['caring_of_3stholder'];
+    $aadhar = $rowtransv1['aadhar'];
+    $mobile_no = $rowtransv1['mobile_no'];
+    $email_id = $rowtransv1['email_id'];
+    $new_cml = $rowtransv1['new_cml'];
+    $account_no = $rowtransv1['account_no'];
+    $ifsc = $rowtransv1['ifsc'];
+    $bank_address = $rowtransv1['bank_address'];
+    $branch = $rowtransv1['branch'];
+    $bank_name = $rowtransv1['bank_name'];
+    $rta_mail = $rowtransv1['rta_mail'];
+    $rta_phone = $rowtransv1['rta_phone'];
+    $rta_adrees = $rowtransv1['rta_adrees'];
+    $rta_name = $rowtransv1['rta_name'];
+    $folio_old_cml = $rowtransv1['folio_old_cml'];
+    $number_of_shares = $rowtransv1['number_of_shares'];
+    $register_office_address = $rowtransv1['register_office_address'];
+    $company_name = $rowtransv1['company_name'];
+    $st_decesaed_name = $rowtransv1['1st_decesaed_name'];
+    $nd_decesaed_name = $rowtransv1['2nd_decesaed_name'];
+    $new_cml = $rowtransv1['new_cml'];
+    $adress_3rd = $rocvfwtransv1['adress_3rd'];
+    $pan_3rd = $rowtransvv1['pan_3rd'];
+    $old_address = $rowtransv1['old_address'];
+    $old_name = $rowtransv1['old_name'];
+    $adhar_card_name = $rowtransv1['adhar_card_name'];
+    $share_certifacte_name = $rowtransv1['share_certifacte_name'];
+    $bank_name_holder = $rowtransv1['bank_name_holder'];
+    $cml_holder_name = $rowtransv1['cml_holder_name'];
+    $pin_code = $rowtransv1['pin_code'];
+	 $isrn = $rowtransv1["new_cml"];
+            $face_value = $rowtransv1["old_address"];
+            $share_in_words = $rowtransv1["old_name"];
+            $client_id = $rowtransv1["adhar_card_name"];
+        //--------- HEAD , HEADER , & SIDEBAR PAGE INCLUDE --------------//  
+        //---------------------------------------------------------------// 
+        /*-------------*/   include_once("head.php");       /*----------*/
+        /*-------------*/   include_once("header.php");     /*----------*/
+        /*-------------*/   include_once("sidebar1.php");   /*----------*/
+        //==============================================================// 
+    ?>
+ <?php 
+$qrytransv="select * from template_stage2 where company_id='".$_SESSION['company_id']."' and type ='".$latter."' and active_status = 'Active'";
+      $rstransv = mysql_query($qrytransv, $db) or die (mysql_error($db));
+    $rowtransv1 = mysql_fetch_array($rstransv);
+ ?><?php 
+$cruent_date = date('d-m-Y');
+         $vars = array(
+  '{$type_of_case}'       => "",
+  '{$cruent_date}'       => $cruent_date,
+  '{$caring_of_1stholder}'        => $caring_of_1stholder,
+  '{$adress_1st}' => $adress_1st,
+  '{$pan_1st}' => $pan_1st,
+  '{$pan}' => $pan,
+  '{$2nd_holder_name}' => $nd_holder_name,
+  '{$caring_of_2stholder}' => $caring_of_2stholder,
+  '{$age_1st}' => $age_1st,
+  '{$age_2nd}' => $age_2nd,
+  '{$age_3rd}' => $age_3rd,
+  '{$adress_2nd}' => $adress_2nd,
+  '{$adress_3rd}' => $adress_3rd,
+  '{$pan_2nd}' => $pan_2nd,
+  '{$1st_holder_name}' => $st_holder_name,
+  '{$3rd_holder_name}' => $rd_holder_name,
+  '{$caring_of_3stholder}' => $caring_of_3stholder,
+  '{$aadhar}' => $aadhar,
+  '{$mobile_no}' => $mobile_no,
+  '{$email_id}' => $email_id,
+  '{$company_name}' => $company_name,
+  '{$register_office_address}' => $register_office_address,
+  '{$number_of_shares}' => $number_of_shares,
+  '{$folio_old_cml}' => $folio_old_cml,
+  '{$rta_name}' => $rta_name,
+  '{$rta_adrees}' => $rta_adrees,
+  '{$rta_phone}' => $rta_phone,
+  '{$rta_mail}' => $rta_mail,
+  '{$bank_name}' => $bank_name,
+  '{$branch}' => $branch,
+  '{$bank_address}' => $bank_address,
+  '{$ifsc}' => $ifsc,
+  '{$account_no}' => $account_no,
+  '{$ticket_id}' => $tkt_id,
+  '{$1st_decesaed_name}' => $st_decesaed_name,
+  '{$2nd_decesaed_name}' => $nd_decesaed_name,
+	'{$isrn}' => $isrn,
+     '{$face_value}' => $face_value,
+     '{$share_in_words}' => $share_in_words,
+     '{$client_id}' => $client_id,
+  '{$adress_3rd}' => $adress_3rd,
+  '{$pan_3rd}' => $pan_3rd,
+  '{$old_name}' => $old_name,
+  '{$old_address}' => $old_address,
+  '{$adhar_card_name}' => $adhar_card_name,
+  '{$share_certifacte_name}' => $share_certifacte_name,
+  '{$bank_name_holder}' => $bank_name_holder,
+  '{$cml_holder_name}' => $cml_holder_name,
+  '{$pin_code}' => $pin_code,
+  
+);
+                                      $s =  strtr($rowtransv1['text'],$vars);
+
+                         
+                 
+                 
+                                    $qryupdate = "insert into template_stage2(status,text,company_id,ticket_id,stage,download_type) values('".$_SESSION['user']."','".$s."','".$_SESSION['company_id']."','".$ticket_id."','2','".$latter."')";
+                                    // print_r($qryupdate);
+                                    // die;
+      $result = mysql_query($qryupdate, $db) or die(mysql_error($db));
+
+      // print_r($result);
+        // die;
+    }
+
+  }
+// die;
+
+print'<script>alert ("Letter Generate successfully ");window.location="letter_master.php?p=1";</script>';  
+
+                                       ?>
+
+                           
+<!-- End : Your page Content -->
+<script src="//cdn.ckeditor.com/4.5.7/full/ckeditor.js"></script>
+<?php include_once("footer.php"); ?>
+
+
+<?php
+}
+
+     ?>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+
+  <script>
+
+
+    $(document).ready(function(){
+var save = $("#save").hide();
+var save = $("#reset").hide();
+    });
+    
+    function change(){
+
+
+      alert("Not editable , Agreement already Approved !! ");
+
+      // var approved = $("#approved").hide();
+      // var save = $("#save").show();
+      // var reset = $("#reset").show();
+
+    }
+  </script>

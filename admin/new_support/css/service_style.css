@@ -1,0 +1,582 @@
+@font-face {
+    font-family: 'LatoRegular';
+    src:url('Lato/Lato-Regular.ttf');
+    font-weight: normal;
+    font-style: normal;
+}
+
+
+body{
+    font-family: LatoRegular;
+    font-size: 150%;
+}
+
+body::-webkit-scrollbar,
+.dropdown-menu::-webkit-scrollbar,
+.dropdown-menu::-webkit-scrollbar {.module_menu h4
+    width: 4px;_menu 
+}
+
+body::-webkit-scrollbar-track,
+.dropdown-menu::-webkit-scrollbar-track,
+.dropdown-menu::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+}
+
+body::-webkit-scrollbar-thumb,
+.dropdown-menu::-webkit-scrollbar-thumb,
+.dropdown-menu::-webkit-scrollbar-thumb {
+  background-color: darkgrey;
+  outline: 1px solid slategrey;
+}
+
+.mar-t-20{
+    margin-top: 20px;
+}
+
+.mar-b-0{
+    margin-bottom: 0;
+}
+.navbar-custom-menu{
+	margin-left: 20px;
+}
+
+
+
+.menu-landscape{
+    background-color: #fff;
+}
+.menu-landscape a{
+    color: #444;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.menu-landscape li a:hover{
+    background-color: #efefef ;
+}
+
+.menu-landscape li{
+    width: 155px;
+    text-align: center;
+}
+
+.menu-landscape .active a{
+    background-color: #efefef;
+    color: #444;
+    font-weight: 600;
+}
+
+.menu-landscape a{
+    padding: 15px 2px !important;
+}
+
+.search_icon_div li{
+    width: auto;
+    text-align: left;
+}
+
+.search_icon_div li:hover{
+    background-color: #efefef;
+}
+
+
+.actn_btn_menu{
+    position: absolute;
+    right: 15px;
+    top: 40px;
+    z-index: 9;
+    border: 1px solid #eeee;
+    background-color: #fff;
+    border-top: none;
+    display: none;
+    box-shadow: 2px 2px 3px 3px #ccc;
+    min-width: 180px;
+    /*box-shadow: ​2px 5px 2px #ccc !important;*/
+}
+
+.actn_btn_menu li{
+    padding: 5px 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+.actn_btn_menu li:hover{
+    background-color: #efefef;
+}
+
+.actn_btn_menu li a{
+    text-decoration: none;
+}
+
+.tbl_actn_btn_menu{
+    position: absolute;
+    right: 60px;
+    margin-top: 10px;
+    z-index: 9;
+    border: 1px solid #eeee;
+    background-color: #fff;
+    border-top: none;
+    display: none;
+    box-shadow: 2px 2px 3px 3px #ccc;
+    text-align: left;
+}
+
+.tbl_actn_btn_menu li{
+    padding: 5px 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+.tbl_actn_btn_menu li:hover{
+    background-color: #efefef;
+}
+
+.tbl_actn_btn_menu li a{
+    text-decoration: none;
+}
+
+.tbl_actn_btn{
+    border: 1px solid #3c8dbc;
+    padding: 4px 11px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.no-padding-left{
+    padding-left: 0;
+}
+
+.search_icon{
+    display: inline-block;
+    margin-left: 15px;
+    margin-top: 2px;
+    position: absolute;
+    cursor: pointer;
+	 
+}
+
+.search_icon_div{
+    border: 1px solid #eee;
+    position: absolute;
+    z-index: 10000000;
+    width: 200px;
+    background-color: rgb(255, 255, 255);
+    margin-top: 10px;
+    margin-left: -160px;
+    display: none;
+    box-shadow: 2px 2px 3px 3px #ccc;
+}
+.search_icon_div li{
+    padding: 5px 15px;
+    border-bottom: 1px solid #eee;
+	
+}
+.search_icon_div li a{
+    text-decoration: none;
+}
+.search_icon_div li label{
+    font-weight: 400;
+}
+.pagination_new{
+    margin-bottom: 10px;
+}
+.box-header{
+    border-bottom: 1px solid #ccc;
+    box-shadow: 0px 0px 2px 1px #ccc;
+}
+.other_menu{
+    border: 1px solid #ccc;
+    padding: 1px 10px;
+    border-radius: 50%;
+    margin-top: 14px;
+    display: inline-block;
+    cursor: pointer;
+    margin-left: 10px;
+}
+.display-inline{
+    display: inline;
+	 z-index: 10000000;
+}
+.ptb-5{
+    padding: 5px 0;
+}
+.addTicketPage{
+    border: 1px solid #eee;
+    position: absolute;
+    z-index: 11;
+    width: 85%;
+    height: 630px;
+    background-color: #fff;
+    /* margin: 0 20%; */
+    display: none;
+    overflow-y: scroll;
+    box-shadow: 0px 2px 5px 1px #ccc;
+	top:13%;
+	left:50%; 
+	transform: translateX(-50%); 
+}
+
+@media only screen and (max-width: 900px) {
+	.addTicketPage {
+		top: 24%;
+	}
+}
+.pad-15{
+    padding: 15px;
+}
+
+.ticket-cross{
+    margin-top: -10px;
+    cursor: pointer;
+}
+.ticketHistoryPopup{
+    border: 1px solid #eee;
+    position: absolute;
+    z-index: 11;
+    width: 79%;
+    max-height: 650px;
+    background-color: #fff;
+    /* margin: 0 15%; */
+    left: 10%;
+    display: none;
+    overflow: auto;
+    box-shadow: 0px 2px 5px 1px #ccc;
+    top: 45%;
+}
+.chat-list-info, .chat-content{
+    background-color: #fff;
+}
+.head_border{
+    margin-top: -20px;
+    display: block;
+}
+.addTemplatePage{
+    border: 1px solid #eee;
+    position: absolute;
+    z-index: 11;
+    width: 750px;
+    max-height: 650px;
+    background-color: #fff;
+    margin-top: 50px;
+    left: 52px;
+    display: none;
+    overflow: auto;
+    box-shadow: 0px 2px 5px 1px #ccc;
+    top: 50px;
+    margin: 0 20%;
+}
+#menu1{
+    display: none;
+}
+#menu2{
+    display: none;
+}
+#menu3{
+    display: none;
+}
+#menu4{
+    display: none;
+}
+#menu5{
+    display: none;
+}
+#menu6{
+    display: none;
+}
+#menu7{
+    display: none;
+}
+#menu8{
+    display: none;
+}
+#menu9{
+    display: none;
+}
+#menu10{
+    display: none;
+}
+#menu11{
+    display: none;
+}
+#menu12{
+    display: none;
+}
+#menu13{
+    display: none;
+}
+#menu14{
+    display: none;
+}
+#hllo3 {
+	/* margin-left: 30px; */
+}
+@media (max-width: 768px) {
+						#hllo {
+							margin-left: 75px;
+						      }
+						#hllo2 {
+							margin-left: 75px;
+						      }
+							  
+					    #hllo11 {
+							margin-left: 75px;
+						      }
+						#hllo12 {
+							margin-left: 75px;
+						      }
+							  
+					    #hllo1 {
+							margin-left: 75px;
+						      }
+						#hllo3 {
+							margin-left: 75px;
+						      }
+							  
+					    #hllo2 {
+							margin-left: 75px;
+						      }
+						#hllo4 {
+							margin-left: 75px;
+						      }
+							  
+						#hllo3 {
+							margin-left: 75px;
+						      }
+							  
+						#hllo5 {
+							margin-left: 75px;
+						      }
+							  
+                        #hllo4 {
+							margin-left: 75px;
+						      }
+						#hllo6 {
+							margin-left: 75px;
+						      }
+							  
+                        #hllo5 {
+							margin-left: 75px;
+						      }
+							  
+						#hllo7 {
+							margin-left: 75px;
+						      }
+                        #hllo6 {
+							margin-left: 75px;
+						      }
+							  
+						#hllo8 {
+							margin-left: 75px;
+						      }
+                        #hllo7 {
+							margin-left: 75px;
+						      }
+						#hllo9 {
+							margin-left: 75px;
+						      }
+                        #hllo8 {
+							margin-left: 75px;
+						      }
+						#hllo10 {
+							margin-left: 75px;
+						      }
+                        #hllo9 {
+							margin-left: 75px;
+						      }
+						#hllo11 {
+							margin-left: 75px;
+						      }							  
+						}
+						
+.icon_menu_right{
+    width: 50px !important;
+    /*right: 15px;
+    position: absolute !important;*/
+    display: inline-block !important;
+}
+.content-wrapper, .right-side{
+    background-color: #efefef;
+}
+
+.profile_icon{
+   padding: 0 !important;
+}
+.profile_icon{
+    background-color: transparent !important;
+    cursor: pointer;
+    margin: 0 10px;
+}
+.profile_icon i{
+    font-size: 20px;
+    margin-top: 15px;
+}
+.profile_icon svg{
+    font-size: 20px;
+    margin-top: 12px;
+}
+.main_menu a{
+    font-weight: 600;
+}
+
+.box-header{
+    padding: 4px 8px;
+}
+.box-body{
+    padding: 10px;
+}
+.navbar-nav>.notifications-menu>.dropdown-menu, 
+.navbar-nav>.messages-menu>.dropdown-menu, 
+.navbar-nav>.tasks-menu>.dropdown-menu{
+    width: auto;
+    max-height: 475px;
+    overflow: auto;
+}
+.open_ticket_btn{
+    background-color: #fff;
+    color: #069;
+    padding: 2px;
+    border-radius: 4px;
+    border: 1px solid #069;
+}
+
+.open_ticket_btn:hover{
+    background-color: #069;
+    color: #fff;
+}
+
+.table-scrollable{
+    margin-top: 0 !important;
+}
+
+.btn_download{
+    background: transparent;
+    border: none;
+    padding-left: 0;
+    color: #069;
+}
+/* Dropdoen Menu == */
+.module_menu{
+    width: 320px !important;
+    border-radius: 10px !important;
+}
+
+.module_menu a{
+    color: #444;
+    text-decoration: none;
+}
+.module_menu h4{
+    font-size: 14px;
+    font-family: LatoRegular !important;
+    font-weight: 400;
+    margin: 0;
+    margin-top: 5px;
+	margin-left: 43px;
+	height:30px;
+}
+.module_menu .col-md-4{
+    padding: 0;
+}
+.module_menu img{
+    width: 30px;
+    height: 30px; 
+    margin-top: 20px;
+	margin-left: 46px;
+}
+/* Dropdown Menu #END ===*/
+
+/*== Loader ==========*/
+.loader,
+.loader:before,
+.loader:after {
+  width: 20px; /* update this to control the size */
+  aspect-ratio: .5;
+  display: grid;
+  background: radial-gradient(#fff 68%,#0000 72%) center/100% 50% no-repeat;
+  animation: load 1.2s infinite linear calc(var(--_s,0)*.4s);
+  transform: translate(calc(var(--_s,0)*150%));
+}
+.loader:before,
+.loader:after {
+  content: "";
+  grid-area: 1/1;
+}
+.loader:before {--_s: -1}
+.loader:after  {--_s:  1}
+
+@keyframes load {
+  20% {background-position: top   }
+  40% {background-position: bottom}
+  60% {background-position: center}
+}
+
+
+.loader1,
+.loader1:before,
+.loader1:after {
+  margin: 0;
+  min-height: 30px;
+  display: flex;
+  place-content: center;
+  text-align: center;
+  width: 30px; /* update this to control the size */
+  aspect-ratio: .5;
+  background: radial-gradient(#000 68%,#0000 72%) center/100% 50% no-repeat;
+  animation: load 1.2s infinite linear calc(var(--_s,0)*.4s);
+  transform: translate(calc(var(--_s,0)*150%));
+}
+.loader1:before,
+.loader1:after {
+  content: "";
+  grid-area: 1/1;
+}
+.loader1:before {--_s: -1}
+.loader1:after  {--_s:  1}
+
+
+@keyframes load {
+  20% {background-position: top   }
+  40% {background-position: bottom}
+  60% {background-position: center}
+}
+
+/*.skin-green .main-header .navbar {
+  position: fixed;
+  width: 92%;
+  z-index: 999999;
+}
+
+.skin-green .main-header .logo {
+  z-index: 999999;
+  position: fixed;
+}*/
+.main-header {
+  position: fixed;
+  width: 100%;
+  z-index: 999999;
+}
+
+.admin_menu_icon1 {
+  text-align: center;
+}
+.admin_menu_icon1 img:hover {
+  transform: rotate(356deg);
+  transform: scaleY(3.);
+  transform-origin: 38% 1%;
+}
+.admin_menu_icon1 img {
+  box-shadow: 2px 0px 8px 0px;
+}
+
+.admin_menu_icon1 h4 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/*== Loader  #END ==========*/
+
+#sidebar_width {
+  margin-top: 50px;
+}
+
+/* .addTicketPage { */
+  
+    /* margin: 70px 20%;} */

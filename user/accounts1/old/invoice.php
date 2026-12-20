@@ -1,0 +1,1015 @@
+<?php 
+include_once('chklogin.php');
+if ($val == 1) {
+visited($_SERVER['REMOTE_ADDR'], 'Visited:Account Manager/Invoice Page', $_SERVER['REQUEST_URI'], $_SERVER['HTTP_REFERER']); 	 	 
+
+	$user_id = $_SESSION['user_id'];
+	 if (isset($_POST['invoicepage']))
+         {
+		$p_date = date('Y-m-d',strtotime($_POST['p_date']));
+		
+		if(isset($_POST['e_date']))
+		{
+		$e_date = date('Y-m-d',strtotime($_POST['e_date']));
+		}
+		else
+		{
+		$e_date = '';
+		}		 
+$nid=trim($_POST['invoice']);
+$queryck="select * from invoice where company= '".$_SESSION['company']."' and invoice_no='".$nid."' and invoice_to<>'CASH'";
+$rstrans = mysql_query($queryck, $db) or die (mysql_error($db));
+$num=  mysql_num_rows($rstrans); 
+	if ($num==0){	
+           
+            $session_id=session_id();
+            $qry_maxid="select max(sno) as maxid from sales";
+            $rs_maxid=mysql_query($qry_maxid, $db) or die(mysql_error($db));
+            $row_maxid=mysql_fetch_array($rs_maxid);
+            $maxid=$row_maxid['maxid'];
+	
+            
+            
+$rowNo = 1;
+$grandTax = 0;
+$grandDiscount = 0;
+//$_POST[] = $_POST['$_POST[0]'] ;//--------------------
+while(isset($_POST["inv_particulars"."$rowNo"]))
+{
+	$rowNo++;
+}
+$rno = $rowNo -1; //--- Updating row No
+
+$inv_cGrossTotal = $inv_cVatstax = $inv_cCredit = $inv_cTotal = 0;
+$inv_cnvDiscount = "";
+
+$rowdata = "";
+$i = 1;				//-- intializing 
+while($i <= $rno)	//-- Condition
+{                       //---S.No.  Particulars Tax Unit Price Quantity  Net Value Tax Amnt Amount(INR)
+	$inv_particulars = "inv_particulars"."$i" ;
+	$inv_tax = "inv_tax"."$i" ;
+	$inv_rate = "inv_rate"."$i" ;
+	$inv_quantity = "inv_quantity"."$i" ;
+	$inv_netvalue = $_POST[$inv_rate] * $_POST[$inv_quantity]; //- Net Value 
+	$inv_nettax = "inv_nettax"."$i" ;
+	$inv_discount = "inv_discount"."$i" ;
+        $inv_dis_amt = $_POST[$inv_discount]*$inv_netvalue/100;
+	$inv_total = "inv_total"."$i";
+	$inv_description = "inv_description"."$i" ;
+	$invamount = $inv_netvalue + $_POST[$inv_nettax] ;  // - Amount value
+	
+        
+         /*************************************
+         * BEGIN insert data into sales_pre & sales_pre_tmp
+         *************************************/
+      $qry_category="select category from services where service='".$_POST[$inv_particulars]."' and company='".$_SESSION['company']."'";
+      $rs_category = mysql_query($qry_category) or die (mysql_error($db));
+      $row_category = mysql_fetch_array($rs_category);
+       $category= $row_category['category'];
+       
+       $qry_category="select category from products where product='".$_POST[$inv_particulars]."' and company='".$_SESSION['company']."'";
+      $rs_category = mysql_query($qry_category) or die (mysql_error($db));
+      $row_category = mysql_fetch_array($rs_category);
+       $category= $row_category['category'];
+        
+        $qry_sales_pre="insert into sales_pre(customer,s_type,service,category,description,rate,unit,amt,tax_prsnt,tax_amt,dis_prsnt,dis_amt,maxid,session_id,company_id)values('".$_POST['userid']."','".$_POST['inv_type']."','".$_POST[$inv_particulars]."','".$category."','".$_POST[$inv_description]."','".$_POST[$inv_rate]."','".$_POST[$inv_quantity]."','".$inv_netvalue."','".$_POST[$inv_tax]."','".$_POST[$inv_nettax]."','".$_POST[$inv_discount]."','".$inv_dis_amt."','".$maxid."','".$session_id."','".$_SESSION['company_id']."')";
+            $rs_sales_pre=mysql_query($qry_sales_pre, $db) or die (mysql_error($db));
+                        
+            $qry_sales_pre_tmp="insert into sales_pre_tmp(customer,s_type,service,category,description,rate,unit,amt,tax_prsnt,tax_amt,dis_prsnt,dis_amt,maxid,session_id,company_id)values('".$_POST['userid']."','".$_POST['inv_type']."','".$_POST[$inv_particulars]."','".$category."','".$_POST[$inv_description]."','".$_POST[$inv_rate]."','".$_POST[$inv_quantity]."','".$inv_netvalue."','".$_POST[$inv_tax]."','".$_POST[$inv_nettax]."','".$_POST[$inv_discount]."','".$inv_dis_amt."','".$maxid."','".$session_id."','".$_SESSION['company_id']."')";
+            $rs_sales_pre_tmp=mysql_query($qry_sales_pre_tmp, $db) or die (mysql_error($db));
+		
+        /*************************************
+        * END insert data into sales_pre & sales_pre_tmp
+        *************************************/     
+        
+	
+	$inv_cGrossTotal += $inv_netvalue;
+	$inv_cVatstax    +=  $_POST[$inv_nettax];
+	$inv_cnvDiscount += ($inv_netvalue * $_POST[$inv_discount])/100 ;
+	$inv_cTotal 	  = $inv_cGrossTotal + $inv_cVatstax - $inv_cnvDiscount + $inv_cCredit;
+        $amt = $inv_cGrossTotal + $inv_cVatstax - $inv_cnvDiscount;
+	$i++;
+	
+
+}
+            
+        //check no of rows for this transaction in sales_pre table
+	$qry_num="select count(*) as num_row from sales_pre where session_id='".$session_id."' and maxid='".$maxid."' and customer='".$_POST['userid']."'";
+	$rs_num=mysql_query($qry_num,$db) or die(mysql_error($db));
+	$row_num=mysql_fetch_array($rs_num);
+	$num_row=$row_num['num_row'];    
+            
+	if($num_row==1)
+	 {
+	$qry_details="select * from sales_pre where session_id='".$session_id."' and maxid='".$maxid."' and customer='".$_POST['userid']."'";
+	$rs_details=mysql_query($qry_details,$db) or die(mysql_error($db));
+	$row_details=mysql_fetch_array($rs_details); 
+			 
+	$s_type=$row_details['s_type'];
+	$service=$row_details['service'];
+	$rate=$row_details['rate'];
+	$unit=$row_details['unit'];
+        $tax_prsnt=$row_details['tax_prsnt'];
+        $samt=$row_details['tax_amt'];
+	$description=$row_details['description'];
+	$category=$row_details['category'];
+        $inv_dis_pr=$_POST['$inv_discount'];
+	}
+	elseif($num_row>1)
+	{
+	$s_type='Multiple';
+	$service='Multiple';
+	$rate='Multiple';
+	$unit='Multiple';
+        $tax_prsnt='Multiple';
+        $tax_amt='Multiple';
+	$description='Multiple';
+	$category='Multiple';
+        $inv_dis_pr='Multiple';
+	}
+         
+        
+        if($num_row!=0)
+{
+	 
+		// inserting data into sales table
+		$query1="insert into sales (customer,user_id,s_type,service,invoice,p_date,due_date,rate,unit,amt,percent,samt,total,od,status,remark,description,inv_dis_pr,inv_dis,company,category,maxid,session_id) values "
+                        . "('".mysql_real_escape_string($_POST['userid'])."','".$user_id."' ,'".$s_type."','".$service."','".trim($_POST['invoice'])."','".$p_date."','".$e_date."' ,'".$rate."','".$unit."','".$inv_cGrossTotal."' ,'".$tax_prsnt."','".$inv_cVatstax."','".$amt."','".$amt."',
+		'Pending' ,'".mysql_real_escape_string($_POST['remark'])."','".mysql_real_escape_string($description)."','".$inv_dis_pr."','".$inv_cnvDiscount."','".$_SESSION['company']."','".$category."','".$maxid."','".$session_id."')";
+		$rstrans = mysql_query($query1, $db) or die (mysql_error($db));
+		
+		$qrytrans3p="select max(sno) as sid from sales where company='".$_SESSION['company']."'";
+		$result3p=  mysql_query($qrytrans3p);	
+		while($row3p = mysql_fetch_array($result3p))
+		{
+		$sid = $row3p['sid'];
+		}
+                
+                $acc_type_pro='Income';
+                if($_POST['inv_type']=='Product')
+                {
+                $acc_name_pro='Sales';
+                }
+                elseif($_POST['inv_type']=='Service')
+                {
+                $acc_name_pro='Services';
+                }
+                
+                $acc_type_dis='Expenses';
+                $acc_name_dis='Discounts';
+                
+                $acc_type_tax='Current Liabilities';
+                $acc_name_tax='Duties and Taxes Payable';
+                
+                
+
+		
+		$myqry = "INSERT INTO profit_loss(sales_id,amount,date,acc_type,acc_name,company) VALUES('".$sid."','".$inv_cGrossTotal."','".$p_date."','".$acc_type_pro."','".$acc_name_pro."','".$_SESSION['company']."')";
+		$result = mysql_query($myqry);
+			
+			
+		$myqry1 = "INSERT INTO profit_loss(sales_id,amount,date,acc_type,acc_name,company) VALUES('".$sid."','".$inv_cnvDiscount."','".$p_date."','".$acc_type_dis."','".$acc_name_dis."','".$_SESSION['company']."')";
+		$result1 = mysql_query($myqry1);
+
+			
+		$myqry2 = "INSERT INTO profit_loss(sales_id,amount,date,acc_type,acc_name,company) VALUES('".$sid."','".$inv_cVatstax."','".$p_date."','".$acc_type_tax."','".$acc_name_tax."','".$_SESSION['company']."')";
+		$result2 = mysql_query($myqry2);
+		
+		
+		//inventory calculation if Product
+		
+		$qry_details="select * from sales_pre where session_id='".$session_id."' and maxid='".$maxid."' and customer='".$_POST['userid']."'";
+		$rs_details=mysql_query($qry_details,$db) or die(mysql_error($db));
+		while($row_details=mysql_fetch_array($rs_details))
+		{
+		 if ($_POST['inv_type']=='Product')
+         {
+			$qryinv="select * from products where product='".mysql_real_escape_string($row_details['service'])."' and category='".mysql_real_escape_string($row_details['category'])."' and company='".$_SESSION['company']."'";
+			$rsinv = mysql_query($qryinv) or die (mysql_error($db));
+			while($rowinv = mysql_fetch_assoc($rsinv))
+			{
+				$quantity = $rowinv['quantity'] - $row_details['unit'];
+				$asset = $rowinv['price'] * $quantity;
+				$query="update products set quantity='".$quantity."', asset='".$asset."' where product='".$rowinv['product']."' and category='".mysql_real_escape_string($row_details['category'])."' and company='".$_SESSION['company']."'";
+				$rstrans = mysql_query($query, $db) or die (mysql_error($db));		  
+			} 
+			
+			$qryinv_trns="select * from products_trans where product='".mysql_real_escape_string($row_details['service'])."' and category='".mysql_real_escape_string($row_details['category'])."' and balance>0 and company='".$_SESSION['company']."'";
+			$rsinv_trns = mysql_query($qryinv_trns) or die (mysql_error($db));
+			$unit = $row_details['unit'];
+			while($rowinv_trns = mysql_fetch_assoc($rsinv_trns))
+			{
+				if($unit>$rowinv_trns['balance'])
+				{
+				$unit = $unit-$rowinv_trns['balance'];
+				$query="update products_trans set balance=0 where sno='".$rowinv_trns['sno']."'";
+				$rstrans = mysql_query($query, $db) or die (mysql_error($db));
+				}
+				elseif($unit<=$rowinv_trns['balance'])
+				{
+				$balance = $rowinv_trns['balance'] - $unit;
+				$query="update products_trans set balance='".$balance."' where sno='".$rowinv_trns['sno']."'";
+				$rstrans = mysql_query($query, $db) or die (mysql_error($db));
+				$unit = 0;
+				}
+			} 
+		 
+		 }
+		}
+				 
+
+               /******************************
+                *BEGIN Invoice table insert
+                ******************************/ 
+                $qrytra1="select email,address from customer where name='".$_POST['userid']."' and company='".$_SESSION['company']."'";
+      $rstr1 = mysql_query($qrytra1) or die (mysql_error($db));
+      $rst1 = mysql_fetch_array($rstr1);
+                $mode = implode(" / ", $_POST['check_list1']);
+
+$query3 = "insert into invoice (invoice_no,invoice_type,invoice_to,inv_note,s_date,due_date,purchase_no,order_by,company) values ('".$nid."','".$_POST['inv_type']."','".$_POST['userid']."','".mysql_real_escape_string($_POST['inv_note'])."','".$p_date."','".$e_date."','".$_POST['inv_orderno']."','".$_POST['inv_orderby']."','".$_SESSION['company']."')";
+		$rstrans3 = mysql_query($query3, $db) or die (mysql_error($db));
+
+$query4 = "update invoice set amt='".$inv_cGrossTotal."',samt='".$inv_cVatstax."',credit=0,inv_note='".mysql_real_escape_string($_POST['inv_note'])."',total='".$_POST['grandTotalCal']."',inwords='".$_POST['dddd']."',mode='".$mode."',e_note='".mysql_real_escape_string($_POST['e_note'])."',e_cc='".$_POST['e_cc']."' where `invoice_no`='".$nid."' and invoice_to<>'CASH' and company='".$_SESSION['company']."'";
+		$rstrans4 = mysql_query($query4, $db) or die (mysql_error($db));
+                
+                /******************************
+                *END Invoice table insert
+                ******************************/ 
+}
+        
+        
+             print'<script>alert ("Invoice Generated successfully");window.location="sales.php?p=1";</script>';
+         }
+         else{
+	print'<script>alert ("This Invoice No already exists");history.back();</script>';  
+}
+         }
+	
+
+$qry_ser="select * from services where company='".$_SESSION['company']."'";
+      $rs_ser = mysql_query($qry_ser) or die (mysql_error($db));
+      $ser='';
+	  while($row_ser = mysql_fetch_assoc($rs_ser))
+      {
+          $ser.='<option value="'.$row_ser['service'].'">'.$row_ser['service'].'</option>';
+	  }
+          $qry_pro="select * from products where company='".$_SESSION['company']."'";
+      $rs_pro = mysql_query($qry_pro) or die (mysql_error($db));
+      while($row_pro = mysql_fetch_assoc($rs_pro))
+      {
+          $ser.='<option value="'.$row_pro['product'].'">'.$row_pro['product'].'</option>';
+	}
+          
+	  
+	  $qrytra="select * from customer where company='".$_SESSION['company']."' and name<>'CASH'";
+      $rstr = mysql_query($qrytra) or die (mysql_error($db));
+      $cus='';
+	  $id='';
+      while($rst = mysql_fetch_assoc($rstr))
+      {
+          $cus.='<option value="'.$rst['name'].'">'.$rst['name'].'</option>';
+		  $id.='<option value="'.$rst['sno'].'">'.$rst['sno'].'</option>';
+      }
+	  
+        $qry_company="select * from user where level='admin' and company='".$_SESSION['company']."'";
+      $rs_company = mysql_query($qry_company) or die (mysql_error($db));
+      $row_company = mysql_fetch_array($rs_company);
+	
+	 
+	
+
+//--------- HEAD , HEADER , & SIDEBAR PAGE INCLUDE --------------//  
+//---------------------------------------------------------------// 
+/* ------------- */ include_once("head.php");  /* ---------- */
+/* ------------- */ include_once("header.php");  /* ---------- */
+/* ------------- */ include_once("sidebar.php");  /* ---------- */
+//==============================================================// 
+
+
+ ?>
+ 
+ <script src="mainjava.js"></script>
+	<script type="text/javascript">
+
+	 
+	function amountManager(dataPart,rowNo,getText) // Calculating Total 
+		  { 
+			     var inv_tax = "#inv_tax"+rowNo;
+			     var inv_quantity = "#inv_quantity"+rowNo;
+			     var inv_rate = "#inv_rate"+rowNo;
+			     var inv_discount = "#inv_discount"+rowNo;
+				 var inv_total = "#inv_total"+rowNo;
+				 var inv_nettax = "#inv_nettax"+rowNo;
+			     var cqnty = 0; var ctax = 0; var crate = 0; var cdiscount = 0; 
+				 if(getText == "tax")
+				  {
+				   cqnty = $(inv_quantity).val();
+				   ctax = dataPart; // Tax
+				   crate = $(inv_rate).val();
+				   cdiscount = $(inv_discount).val();				  
+				  }
+				  else if(getText == "quantity")
+				  {
+				   cqnty = dataPart;  //quantity
+				   ctax = $(inv_tax).val();
+				   crate = $(inv_rate).val();
+				   cdiscount = $(inv_discount).val();
+				  }
+				  else if(getText == "discount")
+				  {
+				   cqnty = $(inv_quantity).val();
+				   ctax = $(inv_tax).val();
+				   crate = $(inv_rate).val();
+				   cdiscount = dataPart;  //discount
+				  }
+				  else if(getText == "rate")
+				  {
+				  cqnty =$(inv_quantity).val();
+				  ctax = $(inv_tax).val();
+				  crate = dataPart;  // rate
+				  cdiscount = $(inv_discount).val();
+				  }
+				 
+				   var camount = cqnty * crate;
+				   var taxClaculator = camount * ctax/100;  //-- Net Tax	
+				   var discountClaculator = camount*cdiscount/100;  //-- Net discount
+				   var totalAmount = (camount + taxClaculator) - discountClaculator;
+				 
+				   $(inv_total).val(totalAmount.toFixed(2));
+				   $(inv_nettax).val(taxClaculator.toFixed(2));
+				
+			}
+				
+		//-------------- CLOSING FUNCTION FOR TAX AMOUNT CALCULATING  -------------------
+			
+
+
+			//-------------- CLOSING FUNCTION FOR NUMBER INTO WORDS -------------------
+
+			/*-------------------------------------------------------------------------------
+			---------------------------- another way of table creation-----------------------*/
+
+$(document).ready(function () {
+   var counter = 0;
+   $("#addrow").on("click", function () {
+    var counter = $('#addedRows tr').length - 2;
+	sNo = counter+1 ;
+	var newRow = $("<tr>");
+    var cols = "";
+	var rtax= "'tax'";	var rquan= "'quantity'";	var rrate= "'rate'";	var rdis= "'discount'";
+	var tttt= "tax";
+	cols +='<td ><b>' + sNo +'</b></td>';
+	cols +='<td > <Select  class="order_list no-border-radius" id="inv_particulars'+ sNo +'" name="inv_particulars' + sNo + '" style="width:150px; height:30px;" required > <option>Select Product/service </option> <?php echo $ser; ?></select></td>';
+	cols +='<td><b><textarea class="order_list no-border-radius"  id="inv_description'+ sNo +'" type="text" name="inv_description'+sNo+'" placeholder="Write Description" style="width:150px; height:30px;"/></textarea></b></td>';
+	cols +='<td ><b><input class="order_list no-border-radius" id="inv_tax'+ sNo +'" type="text"   onkeyup="amountManager(this.value,'+ sNo +','+rtax+'),overAllGrand(),test_skill()" name="inv_tax' + sNo + '" step=".001" style="width:60px;" placeholder="Tax % " /></b></td>';
+	cols +='<td ><b><input class="order_list no-border-radius" id="inv_quantity'+ sNo +'" type="text"   onkeyup="amountManager(this.value,'+ sNo +','+rquan+'),overAllGrand(),test_skill()" name="inv_quantity' + sNo + '" style="width:70px;" placeholder="Quantity" /></b></td>';
+	cols +='<td ><b><input class="order_list no-border-radius" id="inv_rate'+ sNo +'" type="number" onkeyup="amountManager(this.value,'+ sNo +','+rrate+'),overAllGrand(),test_skill()"  onkeyup="amountManager();"  min="0" step=".001"  name="inv_rate' + sNo + '" style="width:60px;" placeholder="Rate"/></b></td>';
+	cols +='<td ><b><input class="order_list no-border-radius" id="inv_discount'+ sNo +'" type="number" onkeyup="amountManager(this.value,'+ sNo +','+rdis +'),overAllGrand(),test_skill()"  min="0" max="100" step=".001" name="inv_discount' + sNo + '" style="width:80px;" placeholder="Discount %"/></b></td>';
+	cols +='<td ><b><input class="order_list no-border-radius" id="inv_nettax'+ sNo +'" type="number"  value="0" min="0" step=".001" name="inv_nettax' + sNo + '" style="width:90px;" readonly/></b></td>';
+	cols +='<td ><b><input class="order_list no-border-radius" id="inv_total'+ sNo +'" type="number"   value="0" min="0"style="position:relative;width:90px;" step=".001"  name="inv_total' + sNo + '" readonly  /></td><td width="25px"><a class="btn btn-default btn-xs fa fa-remove" id="ibtnDel" ></a></b></td>';
+	
+    newRow.append(cols);										//--- adding new product row
+    if (counter == 12) $('#addrow').attr('disabled', true).prop('value', "You've reached the limit");
+    $("table.order-list").append(newRow);
+	counter++;
+	
+	if(sNo == 6){	 $("tr.blankRow").slideUp(3000).fadeOut("slow");	}  //----- hiding blank rows
+	
+    });
+	
+	$("table.order-list").on("change", 'input[name^="inv_rate"]', function (event) {
+    calculateRow($(this).closest("tr"));
+    calculateGrandTotal();
+	
+	});
+
+	$("#addedRows").on("click", "#ibtnDel", function (event) {
+    $(this).closest("tr").remove();
+    overAllGrand();test_skill();
+    calculateGrandTotal();
+	
+	});
+
+	  
+  
+	
+	
+//---------- NOTICE FOR CLICK #
+var jam = 0;
+var sam = "etc";
+	$("#rule_notice").on("click", function (event) {
+	   noticeboard(jam);
+	   jam++;
+	});
+	
+	$("#inv_emailText").on("click", function (event) {
+		noticeboard(sam);
+	});
+		
+$('#p_date').datepick({dateFormat: 'dd-mm-yyyy'});
+$('#e_date').datepick({dateFormat: 'dd-mm-yyyy'});
+$('#p_date').datepick();
+$('#e_date').datepick();
+
+});					//--------- DOC.READY ENDS HERE
+
+
+
+
+
+function noticeboard(tamper)
+{
+	if(tamper == 0){
+	alert("Be sure to Edit Company Invoice Rule.");
+	$("#rule_notice").css('color', 'rgb(39, 24, 24)').css('background-color','rgb(0, 255, 255)');
+	}
+	else if(tamper == "etc"){
+	$("#inv_emailText").css('color', 'maroon');
+	}	
+	else{ exit(); }
+}
+
+
+
+function calculateRow(row) {
+var price = +row.find('input[name^="inv_rate"]').val();
+
+}
+
+function calculateGrandTotal() {
+var grandTotal = 0;
+$("table.order-list").find('input[name^="inv_rate"]').each(function () {
+    grandTotal += +$(this).val();
+});
+$("#grandtotal").text(grandTotal.toFixed(2));
+}
+
+
+/*-------------------------------------------------------------------------------
+---------------------------- another way of table creation-----------------------
+	var rowCount = 1;
+	function addMoreRows(frm) 
+	{
+	 rowCount ++;
+	  var recRow = '<tr id="rowCount'+rowCount+'"><td style="width:6%;"><b>'+rowCount+'</b></td><td style="width:20%;"><Select class="buyer_list xl" name="buyer_list"> <option>Select Product/service </option> <option>Software Development.</option><option>Website Designing</option> <option>Server Maintance</option><option>Bulk SMS.</option><option>USM Enterprise</option></select></td><td style="width:20%;"><b>Upgradation of telecrm</b></td><td style="width:13%;" class="mono"><b>3</b></td><td style="width:13%;" class="mono"><b>157.00</b></td><td style="width:13%;" class="mono"><b><div class="dscnt">5</div></b></td><td style="width:13%;" class="mono"><b>571.00</b><a class="btn_del" href="javascript:void(0);" onclick="removeRow('+rowCount+');">Delete</a></td></tr>'; 
+	  
+	 jQuery('#addedRows').append(recRow);	
+	}
+   	function removeRow(removeNum) 
+	{
+	 jQuery('#rowCount'+removeNum).remove();
+	}
+------------------------------------------------------------------------------------*/	
+	</script>
+
+
+    
+    <!--- BEGIN script for checking invoice no -->
+    <script>
+function checkInvoice(str) {
+	str = encodeURIComponent(str);
+    existVal = document.getElementById("lastInvNo").innerHTML;
+	if (str == "" || str == null) {
+		document.getElementById("invoice_check").innerHTML = "<b>Last Invoice: Last Invoice "+existVal+"</b>";
+        return;
+    } else { 
+        if (window.XMLHttpRequest) {
+            // code for IE7+, Firefox, Chrome, Opera, Safari
+            xmlhttp = new XMLHttpRequest();
+        } else {
+            // code for IE6, IE5
+            xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
+        }
+        xmlhttp.onreadystatechange = function() {
+            if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
+                document.getElementById("invoice_check").innerHTML = xmlhttp.responseText;
+		
+            }
+        }
+        xmlhttp.open("GET","invoice_check.php?q="+str,true);
+        xmlhttp.send();
+    }
+}
+</script>
+    <!--- END script for checking invoice no -->
+
+
+<!----------------------- Start : Your page Content ----------------------->
+
+      <!-- Content Wrapper. Contains page content -->
+      <div style="min-height: 903px;" class="content-wrapper">
+        <section class="content-bar">
+          <ol class="breadcrumb">
+            <li><a href="../index.php"><i class="fa fa-home"></i>Dashboard</a></li>
+            <li><a href="index.php"><i class="fa fa-pencil"></i>Accounting & Finance</a></li>
+			<li class="active">Generate Invoice</li>
+          </ol>
+        </section>
+        <section class="content-header">
+          <h1>Generate Invoice</h1>
+        </section>
+        <section class="tab-sec">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-md-12 col-sm-12 col-xs-12">
+                <ul class="nav nav-tabs">
+                  <li class="active">
+                    <a href="invoice.php">Generate Invoice</a>
+                  </li>
+                  <li>
+                    <a href="cash_bill.php">Generate Cash Bill</a>
+                  </li>
+			<!--	  <li>
+                    <a href="sales.php?p=1">Invoice List</a>
+                  </li>  -->
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="container-fluid">
+            <div class="row">
+             <div class="col-md-12 col-sm-12 col-xs-12">
+                    <div class="portlet box yellow no-border-radius">
+                      <div class="portlet-title">
+                        <div class="caption">
+                        <i class="fa fa-gift"></i>
+                        Generate Invoice
+                      </div>
+                    </div>
+                      <div class="portlet-body form">
+                      <form class="horizontal-form" method="post" action="invoice.php">
+                        <div class="form-body">
+                          <h3 class="form-section">Please Fill - Invoice Details</h3>
+                          <div class="row">
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Invoice To :</label>
+                                <select name="userid" id="userid" class="form-control no-border-radius" placeholder="Customer Name" required="">
+                                  <option value="">Select Customer Name</option>
+                                  <?php echo $cus ?>
+                                </select>
+                              </div>
+                            </div> 
+							<?php
+      /*
+       * last invoice no
+       */
+      $invoice="select invoice_no from invoice WHERE company='".$_SESSION['company']."' and invoice_to<>'CASH' order by sno DESC limit 1";
+$invoice1=  mysql_query($invoice);	
+while($invoice2 = mysql_fetch_array($invoice1))
+{
+$inv = $invoice2['invoice_no'];
+}
+      ?>
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Invoice No. </label>
+                                <input name="invoice" id="inv_no" class="form-control no-border-radius" placeholder="Invoice Number" type="text" onkeyup="checkInvoice(this.value)" required>
+                                <span class="help-block" id="invoice_check"><b>Last Invoice:</b> <?php echo '<b>Last Invoice '.$inv.'<b>'; ?> </span>
+                                <span style="height:1px;width:1px;opacity:0.1;position:absolute;" id="lastInvNo"><?php echo $inv; ?></span>
+                              </div>
+                            </div>
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Order By</label>
+                                <input name="inv_orderby" class="form-control no-border-radius" placeholder="joh@doe.com" type="text">
+                              </div>
+                            </div>  
+                          </div>
+                          <div class="row">
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Order No</label>
+                                <input name="inv_orderno" class="form-control no-border-radius" placeholder="Order No" type="text">
+                              </div>
+                            </div>
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Invoice Date</label>
+                                <input class="form-control no-border-radius" id="p_date" name="p_date" autocomplete="off" required type="text">
+                              </div>
+                            </div> 
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Due Date</label>
+                                <input class="form-control no-border-radius" id="e_date" name="e_date" autocomplete="off" type="text">
+                              </div>
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Invoice Type:</label>
+                                <select  name="inv_type" required class="form-control no-border-radius">
+								  <option value="">Select invoice type</option>
+								  <option>Product</option>
+								  <option>Service</option>
+								</select>
+                              </div>
+                            </div> 
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Email ID(CC)</label>
+                                <input name="e_cc" id="e_cc" class="form-control no-border-radius" placeholder="" type="email">
+                              </div>
+                            </div>
+                            <div class="col-md-4">
+                              <div class="form-group">
+                                <label class="control-label">Remark</label>
+                                <input name="remark" id="remark" class="form-control no-border-radius" placeholder="" type="text">
+                              </div>
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-md-5">
+                              <div class="form-group">
+                                <label class="control-label">Payment Mode</label>
+                                <div class="form-group form-inline">
+                                    <input type='checkbox' name='check_list1[]' value="NEFT" required>NEFT &nbsp;&nbsp;
+									<input type='checkbox' name='check_list1[]' value="Cheque" required>Cheque &nbsp;&nbsp;
+									<input type='checkbox' name='check_list1[]' value="Draft" required>Draft &nbsp;&nbsp;
+									<input type='checkbox' name='check_list1[]' value="Online" required>Online
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <h3 class="form-section">Product And Services<span id="addrow" class="btn btn-primary btn-sm pull-right">Add More</span></h3>
+                          <div class="row">
+                            <div class="col-md-12 col-sm-12 col-xs-12">
+                              <!--table starts-->
+                             
+                        <div class="portlet box yellow" style="border-top:1px solid">
+                                <div class="portlet-body" style="display: block;">
+                                  <div class="table-scrollable mar-zero">
+                                    <table id="addedRows" class="table order-list">
+                                      <thead class="portlet-title">
+                                        <tr>
+                                          <th>S.No.</th>
+                                          <th>Particulars</th>
+                                          <th>Description</th>
+                                          <th>GST %</th>
+                                          <th>Quantity</th>
+                                          <th>Rate</th>
+                                          <th>Discount %</th>
+                                          <th>Net GST</th>
+                                          <th>Total</th>
+										  <th></th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        <tr class="jqte-test">
+                                        <td>1</td>
+                                        <td>
+                                          <select class="order_list no-border-radius" required  name="inv_particulars1" style="width:150px; height:30px;"> <option value="">Select Product/Service </option> <?php echo $ser; ?></select>
+                                        </td>
+                                        <td>
+                                          <textarea class="order_list no-border-radius" type="text" id="inv_particulars1" name="inv_description1" required placeholder="Write Description" style="width:150px; height:30px;"/></textarea>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001" onkeyup="amountManager(this.value, 1, 'tax'),overAllGrand(),test_skill()"  id="inv_tax1" name="inv_tax1" style="width:60px;" required placeholder="Tax %"/>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001" onkeyup="amountManager(this.value, 1, 'quantity'),overAllGrand(),test_skill()"  id="inv_quantity1"  min="1" name="inv_quantity1" style="width:70px;" required placeholder="Quantity"/>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" onkeyup="amountManager(this.value, 1,'rate'),overAllGrand(),test_skill()"  id="inv_rate1"  min="0" step=".001"  name="inv_rate1" style="width:60px;" required placeholder="Rate"/>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001" onkeyup="amountManager(this.value, 1, 'discount'),overAllGrand(),test_skill()"  id="inv_discount1"  min="0" max="100" name="inv_discount1" style="width:80px;"  placeholder="Discount %"/>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001"  id="inv_nettax1" value="0" min="1" name="inv_nettax1" style="width:90px;" readonly />
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001"  id="inv_total1"  value="0" min="1" name="inv_total1" style="width:90px;" readonly  />
+                                        </td>
+										<td>&nbsp;</td>
+                                        </tr>
+                                      </tbody>
+                                      <tbody>
+                                        <tr>
+                                          <td  colspan="2">
+                                          	Total Amount in Words : 
+                                          </td>
+                                          <td colspan="3">
+                                          		
+                                          		<input type="text" style="width:100%;main-height:25px;height:100%; border:0px;font-size:12px;font-style:italic;" name="dddd"  id="dddd" readonly />
+                                          </td>
+                                          <td  colspan="2">                                          	
+                                          		Total in INR :
+                                          </td>
+                                          <td colspan="3"> 
+												<input type="text" style="main-height:25px;height:100%; font-weight:bold; border:0px;font-size:14px;"  name="grandTotalCal"  id="grandTotalCal" readonly />
+                                          </td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              </div>    
+                            
+                            
+                            
+                            
+                            
+                            
+                          <!----  
+                            
+                            <div class="portlet box yellow" style="border-top:1px solid">
+                                <div class="portlet-body" style="display: block;">
+                                  <div class="table-scrollable mar-zero">
+                                    <table id="addedRows" class="order-list">
+                                      <thead class="portlet-title">
+                                        <tr>
+                                          <th>S.No.</th>
+                                          <th>Particulars</th>
+                                          <th>Description</th>
+                                          <th>Tax %</th>
+                                          <th>Quantity</th>
+                                          <th>Rate</th>
+                                          <th>Discount %</th>
+                                          <th>Net Tax</th>
+                                          <th>Total</th>
+										  <th></th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        <tr class="jqte-test">
+                                        <td>1</td>
+                                        <td>
+                                          <select class="order_list no-border-radius" required  name="inv_particulars1" style="width:150px;"> <option value="">Select Product/Service </option>    php code</select>
+                                        </td>
+                                        <td>
+                                          <textarea class="order_list no-border-radius" type="text" id="inv_particulars1" name="inv_description1" required placeholder="Write Description" style="width:150px; height:30px;"/></textarea>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001" onkeyup="amountManager(this.value, 1, 'tax'),overAllGrand(),test_skill()"  id="inv_tax1" name="inv_tax1" style="width:80px;" required placeholder="Tax %"/>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001" onkeyup="amountManager(this.value, 1, 'quantity'),overAllGrand(),test_skill()"  id="inv_quantity1"  min="1" name="inv_quantity1" style="width:80px;" required placeholder="Quantity"/>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" onkeyup="amountManager(this.value, 1,'rate'),overAllGrand(),test_skill()"  id="inv_rate1"  min="0" step=".001"  name="inv_rate1" style="width:80px;" required placeholder="Rate"/>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001" onkeyup="amountManager(this.value, 1, 'discount'),overAllGrand(),test_skill()"  id="inv_discount1"  min="0" max="100" name="inv_discount1" style="width:80px;"  placeholder="Discount %"/>
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001"  id="inv_nettax1" value="0" min="1" name="inv_nettax1" style="width:120px;" readonly />
+                                        </td>
+                                        <td>
+                                          <input class="order_list no-border-radius" type="number" step=".001"  id="inv_total1"  value="0" min="1" name="inv_total1" style="width:120px;" readonly  />
+                                        </td>
+										<td></td>
+                                        </tr>
+                                      </tbody>
+                                      <tbody>
+                                        <tr>
+                                          <td colspan="2">Total Amount in Words :</td>
+                                          <td colspan="4"><input type="text" style="width:100%;main-height:25px;height:100%; border:0px;font-size:12px;font-style:italic; text-align:center;" name="dddd"  id="dddd" readonly /></td>
+                                          <td colspan="2">Total in INR:</td>
+                                          <td><input type="text" style="width:100%;main-height:25px;height:100%; font-weight:bold; border:0px;font-size:14px; text-align:center;"  name="grandTotalCal"  id="grandTotalCal" readonly /></td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              </div>
+
+--->
+                              <!--table starts-->
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-md-6">
+                              <div class="portlet box yellow">
+                                <div class="portlet-title">
+                                  <div class="caption">
+                                    <i class="fa fa-gift"></i>
+                                    Invoice Note
+                                  </div>
+                                </div>
+                                <div class="portlet-body form">
+                                  <textarea class="form-control" name="inv_note" rows="10" style="color:grey;">
+<?php print_r($row_company['inv_note']); ?>     
+                                  </textarea>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <div class="portlet box yellow">
+                                <div class="portlet-title">
+                                  <div class="caption">
+                                    <i class="fa fa-envelope-o"></i>
+                                    Please Write Email Content
+                                  </div>
+                                </div>
+                                <div class="portlet-body form">
+                                  <textarea class="form-control" id="inv_emailText" name="e_note" rows="10" style="color:grey;"><?php
+$message = <<<MSG
+Dear Customer,
+
+Please find the Attached Invoice against your Purchase Order.
+
+Kindly Do payment in time to avoid late interest Charges.
+
+We value your association.
+
+ 
+Happy Business Day !!
+
+Regards
+ 
+$_SESSION[company]
+
+MSG;
+echo $message;											
+?>
+                                  </textarea>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+                        <div class="form-actions">
+                          <div class="row">
+                            <div class="col-md-12" style="text-align:right;">
+                              <button type="submit" name="invoicepage" class="btn btn-primary blue no-border-radius">Generate Invoice</button>
+                              <button type="reset" class="btn btn-default no-border-radius">Reset</button>
+                            </div>
+                          </div>
+                        </div>
+                      </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+          </div>
+       
+      </div>
+<!-- --------------------- End : Your page Content ---------------------- -->
+ <?php include_once("footer.php"); ?>
+    <?php
+} //end of check login if condition
+?>
+<script type="text/javascript">
+	//-------------- CHANGE AMOUNT MONEY NUMBER INTO WORDS FUNCTION  -----------------------------------------
+	var sampleValue =0;
+	function test_skill() {
+    var junkVal=document.getElementById('grandTotalCal').value;
+    junkVal=Math.floor(junkVal);
+    var obStr=new String(junkVal);
+    numReversed=obStr.split("");
+    actnumber=numReversed.reverse();
+
+    if(Number(junkVal) >=0){
+        //do nothing
+    }
+    else{
+        alert('wrong Number cannot be converted');
+        return false;
+    }
+    if(Number(junkVal)==0){
+        document.getElementById('dddd').innerHTML=obStr+''+'Rupees Zero Only';
+        return false;
+    }
+    if(actnumber.length>9){
+        alert('Oops!!!! the Number is too big to covertes');
+        return false;
+    }
+
+    var iWords=["Zero", " One", " Two", " Three", " Four", " Five", " Six", " Seven", " Eight", " Nine"];
+    var ePlace=['Ten', ' Eleven', ' Twelve', ' Thirteen', ' Fourteen', ' Fifteen', ' Sixteen', ' Seventeen', ' Eighteen', ' Nineteen'];
+    var tensPlace=['dummy', ' Ten', ' Twenty', ' Thirty', ' Forty', ' Fifty', ' Sixty', ' Seventy', ' Eighty', ' Ninety' ];
+
+    var iWordsLength=numReversed.length;
+    var totalWords="";
+    var inWords=new Array();
+    var finalWord="";
+    j=0;
+    for(i=0; i<iWordsLength; i++){
+        switch(i)
+        {
+        case 0:
+            if(actnumber[i]==0 || actnumber[i+1]==1 ) {
+                inWords[j]='';
+            }
+            else {
+                inWords[j]=iWords[actnumber[i]];
+            }
+            inWords[j]=inWords[j]+' Only';
+            break;
+        case 1:
+            tens_complication();
+            break;
+        case 2:
+            if(actnumber[i]==0) {
+                inWords[j]='';
+            }
+            else if(actnumber[i-1]!=0 && actnumber[i-2]!=0) {
+                inWords[j]=iWords[actnumber[i]]+' Hundred and';
+            }
+            else {
+                inWords[j]=iWords[actnumber[i]]+' Hundred';
+            }
+            break;
+        case 3:
+            if(actnumber[i]==0 || actnumber[i+1]==1) {
+                inWords[j]='';
+            }
+            else {
+                inWords[j]=iWords[actnumber[i]];
+            }
+            if(actnumber[i+1] != 0 || actnumber[i] > 0){
+                inWords[j]=inWords[j]+" Thousand";
+            }
+            break;
+        case 4:
+            tens_complication();
+            break;
+        case 5:
+            if(actnumber[i]==0 || actnumber[i+1]==1) {
+                inWords[j]='';
+            }
+            else {
+                inWords[j]=iWords[actnumber[i]];
+            }
+            if(actnumber[i+1] != 0 || actnumber[i] > 0){
+                inWords[j]=inWords[j]+" Lakh";
+            }
+            break;
+        case 6:
+            tens_complication();
+            break;
+        case 7:
+            if(actnumber[i]==0 || actnumber[i+1]==1 ){
+                inWords[j]='';
+            }
+            else {
+                inWords[j]=iWords[actnumber[i]];
+            }
+            inWords[j]=inWords[j]+" Crore";
+            break;
+        case 8:
+            tens_complication();
+            break;
+        default:
+            break;
+        }
+        j++;
+    }
+
+    function tens_complication() {
+        if(actnumber[i]==0) {
+            inWords[j]='';
+        }
+        else if(actnumber[i]==1) {
+            inWords[j]=ePlace[actnumber[i-1]];
+        }
+        else {
+            inWords[j]=tensPlace[actnumber[i]];
+        }
+    }
+    inWords.reverse();
+    for(i=0; i<inWords.length; i++) {
+        finalWord+=inWords[i];
+    }
+    document.getElementById('dddd').value=finalWord;
+}
+   function overAllGrand ()					//- function to calculate Grand total 
+   {
+	  var rowfinalCounter = 0;
+      var rowfinalCounter = $('#addedRows tr').length-2; //--Calculatin exact rows after being added
+      var start = 1;
+      var allTotal = 0;
+      for(start ; start <= rowfinalCounter; start++)
+		{	
+			 allTotal += parseFloat($("#inv_total" + start).val());//parseFloat($("#inv_total" + start).val());
+		}
+		$("#grandTotalCal").val(allTotal.toFixed(2));
+
+	 
+   }
+ 
+ //BEGIN fuction for making checkbox requird
+ $(function(){
+
+    var requiredCheckboxes = $(':checkbox[required]');
+
+    requiredCheckboxes.change(function(){
+
+        if(requiredCheckboxes.is(':checked')) {
+            requiredCheckboxes.removeAttr('required');
+        }
+
+        else {
+            requiredCheckboxes.attr('required', 'required');
+        }
+    });
+
+});
+//END fuction for making checkbox requird
+	</script>

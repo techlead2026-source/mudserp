@@ -1,0 +1,10 @@
+{
+"require": {
+    "phpoffice/phpword": "0.17.0"
+  },
+  "config": {
+    "platform": {
+      "php": "5.4.0"
+    }
+  }
+} 

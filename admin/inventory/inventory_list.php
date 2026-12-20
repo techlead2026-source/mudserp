@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<?php
+include_once('chklogin.php');
+if ($val == 1) {
+visited($_SERVER['REMOTE_ADDR'], 'Visited:Inventory Manager/Inventory List Page ', $_SERVER['REQUEST_URI'], $_SERVER['HTTP_REFERER']); 	 	 
+	 
+	$qrycat="select * from pr_category where company='".$_SESSION['company']."';";
+      $rscat = mysql_query($qrycat) or die (mysql_error($db));
+      $cat='';
+        while($rowcat = mysql_fetch_assoc($rscat))
+      {
+        $cat.='<option value="'.$rowcat['name'].'">'.$rowcat['name'].'</option>';
+      }
+      
+      $qry_sub_cat="select distinct sub_category from products where company='".$_SESSION['company']."'and sub_category<>'';";
+      $rs_sub_cat = mysql_query($qry_sub_cat) or die (mysql_error($db));
+      $sub_cat='';
+        while($row_sub_cat = mysql_fetch_assoc($rs_sub_cat))
+      {
+        $sub_cat.='<option value="'.$row_sub_cat['sub_category'].'">'.$row_sub_cat['sub_category'].'</option>';
+      }
+      
+      $qry_product="select distinct product from products where company='".$_SESSION['company']."'and product<>'';";
+      $rs_product = mysql_query($qry_product) or die (mysql_error($db));
+      $product='';
+        while($row_product = mysql_fetch_assoc($rs_product))
+      {
+        $product.='<option value="'.$row_product['product'].'">'.$row_product['product'].'</option>';
+      }
+
+	     
+      if(isset($_GET['search']))
+              {
+
+                $s_date =$_GET['s_date'];
+             $e_date = $_GET['e_date'];
+
+             if(!empty($_GET['w_name'])){
+                $ware_s = " b.warehouse = '".$_GET['w_name']."' and ";
+              } else {
+                $ware_s = "";
+              }
+				 
+                  $aaa=" $ware_s  b.product_name like '%".$_GET['product']."%' and b.cate_name like '%".$_GET['category']."%'  and date(b.date) between '".$s_date."' and '".$e_date."' and ";
+//                  $aaa="and category like '%".$_GET['category']."%' and product like '%".$_GET['product']."%'";
+                  
+              }
+              else {
+                 $s_date="";
+                 $e_date = date('Y-m-d');
+                  $aaa="";
+//                  $aaa="and ((balance!=0) && (quantity!=0))";
+                
+              }
+ $tot_lock=0;
+ $tot_credit=0;
+ $tot_debit=0;
+ 
+// ==== Find Total lock and total balance
+$qrycat="select sum(b.product_cr) as pr_cr, sum(b.product_dr) as pr_dr, sum(b.lock_stock) as ls_cr from products a join stock_trans b on b.product_id = a.sno where $aaa a.company='".$_SESSION['company']."' group by b.product_name, b.warehouse";
+$rscat=mysql_query($qrycat) or die (mysql_error($db));
+while($rowcat=mysql_fetch_assoc($rscat)){
+ $tot_loc=$rowcat['ls_cr'];
+  $tot_credit=$rowcat['pr_cr'];
+  $tot_debit=$rowcat['pr_dr'];
+
+  if($rowcat['pr_dr'] > $rowcat['ls_cr']){
+    $tot_lock ="0"+$tot_lock;
+  } else {
+    $tot_lock = round(($rowcat['ls_cr']-$rowcat['pr_dr']),3)+$tot_lock;
+  }
+
+  if($rowcat['pr_dr'] > $rowcat['ls_cr']){
+    $tot_balance = round(($rowcat['pr_cr']-$rowcat['pr_dr']),3)+$tot_balance;
+  } else {
+    $tot_balance = round(($rowcat['pr_cr'] - $rowcat['ls_cr']),3)+$tot_balance;
+  }
+
+}
+
+
+// ==== Find Total balance
+/*$qrybal="select b.product_id,sum(b.product_cr) as pr_cr, sum(b.product_dr) as pr_dr, b.product_name from products a join stock_trans  b on b.product_id = a.sno where $aaa a.company='".$_SESSION['company']."' group by b.product_name, b.warehouse order by a.sno desc ""'";
+$rsbal = mysql_query($qrybal) or die (mysql_error($db));
+while($rowbal = mysql_fetch_assoc($rsbal)){
+  $tot_balance = $rowbal['pr_cr']-$rowbal['pr_dr'];
+}*/
+      
+//--------- HEAD , HEADER , & SIDEBAR PAGE INCLUDE --------------//  
+//---------------------------------------------------------------// 
+/* ------------- */ include_once("head.php");  /* ---------- */
+/* ------------- */ include_once("header.php");  /* ---------- */
+/* ------------- */ include_once("sidebar.php");  /* ---------- */
+//==============================================================// 
+ ?>
+<!----------------------- Start : Your page Content ----------------------->
+
+      <!-- Content Wrapper. Contains page content -->
+      <div style="min-height: 903px;" class="content-wrapper">
+        <section class="content-bar">
+          <ol class="breadcrumb">
+            <li><a href="../index.php"><i class="fa fa-home"></i>Dashboard</a></li>
+            <li><a href="index.php"><i class="fa fa-cubes"></i>Inventory & SCM</a></li>
+            <li class="active">View Balance Stock</li>
+          </ol>
+        </section>
+        <section class="content-header">
+          <h1>View Balance Stock</h1>
+
+
+          <ul class="nav navbar-nav navbar-right">
+          
+
+            <li data-toggle="tooltip" title="Download" data-placement="left">
+                <form role="form" method="get" action="exports/inventory.php" style="float:right; margin-right:10px;">
+                    <input type="hidden" name="p" value="1">
+                    <input type="hidden" name="category" value="<?php echo $_GET['category']; ?>">
+                    <input type="hidden" name="product" value="<?php echo $_GET['product']; ?>">
+                    <input type="hidden" name="w_name" value="<?php echo $_GET['w_name']; ?>">
+                    <input type="hidden" name="s_date" value="<?php echo $_GET['s_date']; ?>">
+                    <input type="hidden" name="e_date" value="<?php echo $_GET['e_date']; ?>">
+                    <input type="hidden" name="search" value="<?php echo $_GET['search']; ?>">
+                    <button type="submit" name="export" class="dow-btn"  value="Export CDR"><i class="fa fa-download"></i></button>
+                </form>
+            </li>
+          </ul>
+
+        </section>
+         <section class="tab-info">
+          <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                        <form class="mart15" method="get" action="inventory_list.php?p=1">
+                            <div class="col-md-2 no-padd-rht">
+                                <div class="form-group">
+                                    <input type="hidden" name="p" value="1">
+                                    <select name="category" class="form-control">
+                                        <option value="%%">Product Category</option>
+                                        <?php echo $cat ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2 no-padd-rht">
+                                <div class="form-group">
+                                    <select name="product" class="form-control">
+                                        <option value="%%">Product Name/Grade</option>
+                                            <?php echo $product ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2 no-padd-rht">
+                                <div class="form-group">
+                                    <select name="w_name" class="form-control">
+                                        <option value="">Warehouse</option>
+            <?php
+            $qryware = "select id, w_location from warehouse_location where company_id='" . $_SESSION['company_id'] . "'";
+            $rsware = mysql_query($qryware) or die(mysql_error($db));
+            $wareh = '';
+            while ($rowware = mysql_fetch_assoc($rsware)) { ?>
+              <option value="<?=$rowware['id'];?>"><?=$rowware['w_location'];?></option>
+            <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+                    <div class="col-md-2 no-padd-rht">
+                        <div class="form-group">
+                            <input type="text" name="s_date" id="s_date" class="form-control" value="<?php echo $s_date;?>" placeholder="Select Start Date">
+                        </div>
+                    </div>
+                    <div class="col-md-2 no-padd-rht">
+                        <div class="form-group">
+                           <input type="text" name="e_date" id="e_date" class="form-control" value="<?php echo $e_date; ?>" placeholder="Select End Date">
+                        </div>
+                    </div>
+                            <div class="col-md-1">
+                                <div class="form-group">
+                                    <input type="submit" name="search" value="Search" class="btn blue">
+                                </div>
+                            </div>
+                        </form>
+                    </div><div class="col-md-12 col-sm-12 col-xs-12">
+                    <div class="portlet box yellow">
+                    <div class="portlet-title">
+                      <div class="caption pull-left">
+                        <i class="fa fa-cubes"></i>
+                        View Balance Stock
+                      </div>
+                       <div class="caption pull-right">
+                       
+                       Total Balance Stock:<?=round($tot_balance,3);?>
+                      </div>
+                      <div class="caption pull-right">
+                       Total Locked Stock:<?=round($tot_lock,3);?>&nbsp;
+                      </div>
+                    </div>
+                    <div class="portlet-body">
+                      <div class="table-scrollable">
+                        <table class="table table-hover">
+                          <thead>
+                            <tr>
+                              <th>Invt. ID</th>
+                              <th>Product Category</th>
+                              <th>Product Name/Grade</th>
+                              <th>Warehouse</th>
+<!--                              <th>MSQ</th>
+                              <th>MOQ</th>-->
+                              <!--<th>In Stock</th>-->
+                              <th>Locked Stock</th>
+                              <th>Balance Stock</th>
+                              <!--<th>Rate(<?php echo $currency; ?>)</th>-->
+                              <th>Avg. Current Value(<?php echo $currency; ?>)</th>
+                              <!--<th>Remark</th>-->
+                              <!--<th>Action</th>-->
+                            </tr>
+                          </thead>
+                          <tbody>
+                            
+<?php
+// $qrytrans="select * from stock_trans where company='".$_SESSION['company']."' $aaa group by product_name order by sno DESC";
+   $qrytrans="select b.product_id,sum(b.product_cr) as pr_cr, sum(b.product_dr) as pr_dr, b.product_name from products a join stock_trans  b on b.product_id = a.sno where $aaa a.company='".$_SESSION['company']."' group by b.product_name, b.warehouse order by a.sno desc ";
+// $qrytrans="select * from products_trans where company='".$_SESSION['company']."' $aaa";
+$result1=  mysql_query($qrytrans);          
+$a = mysql_num_rows($result1);
+$max= ceil($a/15);
+if (isset($_GET['p']))
+   { 
+    if ($_GET['p']<1)
+        { $p=1; }
+        else{
+    $p= $_REQUEST['p']; }}
+else
+   { $p=1; }
+
+if ($p>=$max)
+   { if ($p==1)
+        { $q=$r=1; }
+        
+     else
+        { $q= $p-1;
+          $r= $p;
+		}
+   }
+elseif ($p=="1") 
+       { $q= $p;
+         $r= $p;
+       } 
+else 
+   { $q= $p-1;
+     $r= $p;
+   }
+
+$s=($p-1)*15;
+$t=($r*15);
+function cate_name($product_id,$cate_name,$db){
+    $qrytrans1="select * from stock_trans where company='".$_SESSION['company']."' and product_name='$product_id'";
+    $rstrans1 = mysql_query($qrytrans1, $db) or die (mysql_error($db));
+        while ($row1 = mysql_fetch_array($rstrans1))
+        {
+            if($row1[$cate_name]){
+            return $row1[$cate_name];
+            }
+        }
+}
+function price_avg($product_id,$cate_name,$db){
+    $total_am =0;
+    $pk=0;
+    $qrytrans1="select * from stock_trans where company='".$_SESSION['company']."' and product_name='$product_id'";
+    $rstrans1 = mysql_query($qrytrans1, $db) or die (mysql_error($db));
+        while ($row1 = mysql_fetch_array($rstrans1))
+        {
+             $total_am +=$row1[$cate_name];
+            $pk++;
+        }
+        $avg_amt= $total_am/$pk;
+//        echo $total_am."KKR".$pk."==============".round($avg_amt)."--<br>";
+        
+        return round($avg_amt);
+}
+//$qrytrans="select product_id,sum(product_cr) as pr_cr, sum(product_dr) as pr_dr,product_name from stock_trans where company='".$_SESSION['company']."' $aaa group by product_name order by sno DESC limit $s,15";
+  $qrytrans="select b.warehouse, b.product_id,sum(b.product_cr) as pr_cr, sum(b.product_dr) as pr_dr, b.product_name, a.uom, b.track_id, sum(b.lock_stock) as ls_cr from products a join stock_trans b on b.product_id = a.sno where $aaa a.company='".$_SESSION['company']."' group by b.product_name, b.warehouse order by a.sno desc limit $s,15";
+      $rstrans = mysql_query($qrytrans, $db) or die (mysql_error($db));
+      
+$i=1;
+$o=0;
+      while ($rowtrans = mysql_fetch_array($rstrans))
+{
+    $j = (($_REQUEST['p'] - 1) * 15) + $i;
+    
+//    if(($rowtrans['quantity'] =='0.00') && ($rowtrans['balance'] =='0.00'))
+//    {
+//        
+//    }
+//    else{
+        $cate_name1=cate_name($rowtrans['product_name'],'cate_name',$db);
+        $price_avg1=price_avg($rowtrans['product_name'],'price',$db);
+        $totat_st = $rowtrans['pr_cr'] - $rowtrans['pr_dr'];
+       echo "<tr><td>".$rowtrans['product_id']."</td>"
+                . "<td>".mb_substr($cate_name1,0,20)."</td>"
+                . "<td>".mb_substr($rowtrans['product_name'],0,25)."</td>";
+            ?>
+            <?php
+            $qryware = "select w_location from warehouse_location where id='" . $rowtrans['warehouse'] . "'";
+            $rsware = mysql_query($qryware) or die(mysql_error($db));
+            $wareh = '';
+            while ($rowware = mysql_fetch_assoc($rsware)) {
+              $wareh = 'y';
+              echo "<td>".$rowware['w_location']."</td>";
+            }
+            if($wareh==''){
+                echo "<td>-</td>";
+            }
+            ?>
+            <td>
+              <?php
+                if($rowtrans['pr_dr'] > $rowtrans['ls_cr']){
+                  echo "0";
+                } else {
+                  echo round(($rowtrans['ls_cr']-$rowtrans['pr_dr']),3);
+                }
+              ?>
+              <?=$rowtrans['uom'];?>
+            </td>
+            <td>
+              <?php
+                if($rowtrans['pr_dr'] > $rowtrans['ls_cr']){
+                  echo round(($rowtrans['pr_cr']-$rowtrans['pr_dr']),3);
+                } else {
+                  echo round(($rowtrans['pr_cr'] - $rowtrans['ls_cr']),3);
+                }
+              ?>
+              <?=$rowtrans['uom'];?>
+            </td>
+            <?php 
+
+//                . "<td>".$rowtrans['msq']."</td>"
+//                . "<td>".$rowtrans['moq']."</td>"
+//                . "<td>".$rowtrans['quantity']."</td>"
+//                 "<td>".$totat_st."</td>"
+//                . "<td>".$rowtrans['price']."</td>"
+                echo "<td>".round(($price_avg1*($totat_st-$rowtrans['ls_cr'])),3)."</td>";
+    //echo'<td><button><a href="emp_view.php?id=168" class="DTTT_button_small"> <i class="fa fa-eye"></i></a></button><button onclick="emp_del(this,168)" id="btn168" class="DTTT_button_small example3 .anc_trend"> <i class="fa fa-trash-o"></i></button></td>';
+//	echo "<td>";
+//         echo '<a href="inventory_edit.php?id='.$rowtrans['sno'].'&p='.$_REQUEST['p'].'" class="btn btn-default btn-xs" title="Edit"><i class="fa fa-pencil"></i></a> ';
+//    echo '<a href="inventory_del.php?id='.$rowtrans['sno'].'&p='.$_REQUEST['p'].'" class="btn btn-default btn-xs" title="Click To Delete"><i class="fa fa-trash-o"></i></a> ';
+//
+//	echo "</td> </tr>";
+	echo "</tr>";
+        $i++; 
+//    }
+	
+}
+
+?>
+                          </tbody>
+                        </table>
+                      </div>
+                        <!-- Pagination code starts-->
+                                                          <div class="row">
+                                    <div class="col-md-5 col-sm-12">
+                                        <div aria-live="polite" role="status" id="sample_1_info" class="dataTables_info">
+                                            <?php $start = $s + 1;
+                                            if ($a > $start + 15) {
+                                                $end = $start + 14;
+                                            } else {
+                                                $end = $a;
+                                            } 
+                                            if($end == 0){
+                                              $start = 0;
+                                            }
+                                            echo "Showing $start to $end of $a entries"; ?>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-7 col-sm-12">
+                                        <div id="sample_1_paginate" class="dataTables_paginate paging_bootstrap_full_number">
+                                            <ul style="visibility: visible;" class="pagination">
+    <?php
+    $change = "http://" . $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'];
+    $pag = 'p=' . $_REQUEST['p'];
+    $lop = $_REQUEST['p'] - 1;
+    $pop = $_REQUEST['p'] + 1;
+    $amla = 'p=' . $lop;
+    $amlp = 'p=' . $pop;
+    $frt = 'p=1';
+    $lst = 'p=' . $max;
+
+    echo "<li class='prev'><a href='" . str_replace($pag, $frt, $change) . "' title='First'><i class='fa fa-angle-double-left'></i></a></li>";
+    if ($_REQUEST['p'] > 1) {
+
+        echo"<li class='prev'><a href='" . str_replace($pag, $amla, $change) . "' title='Prev'><i class='fa fa-angle-left'></i></a></li>";
+    }
+    for ($i = 1; $i <= $max; $i++) {
+        if ($i >= ($_REQUEST['p'] - 4) && $i <= ($_REQUEST['p'] + 4)) {
+            $pag = 'p=' . $_REQUEST['p'];
+            $aml = 'p=' . $i;
+            if ($i == $_REQUEST['p']) {
+                $active = 'active';
+            } else {
+                $active = '';
+            }
+            echo"<li class=$active><a href='" . str_replace($pag, $aml, $change) . "'>";
+            echo $i;
+
+            echo "</a></li>";
+        }
+    }
+
+    if ($_REQUEST['p'] < $max) {
+        echo "<li class='next'><a href='" . str_replace($pag, $amlp, $change) . "' title='Next'><i class='fa fa-angle-right'></i></a></li>";
+    }
+
+    echo "<li class='next'><a href='" . str_replace($pag, $lst, $change) . "' title='Last'><i class='fa fa-angle-double-right'></i></a></li>";
+    ?>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                          <!-- Pagination code ends -->
+                    </div>
+                    </div>
+                  </div>
+          </div>
+        </section>
+      </div>
+<!----------------------- End : Your page Content ---------------------->
+ <?php include_once("footer.php"); ?>
+ <script type="text/javascript">
+ $(document).ready(function(){
+  $("#tip1").attr("aria-hidden","true");
+  $("#tip2").attr("aria-hidden","true");
+  $("#tip1").addClass("hidden");
+  $("#tip2").addClass("hidden");
+ </script>
+  <script>
+$(function() {
+$('#s_date').datepick({dateFormat: 'yyyy-mm-dd'});
+$('#e_date').datepick({dateFormat: 'yyyy-mm-dd'});
+$('#s_date').datepick();
+$('#e_date').datepick();
+});
+</script>
+      <?php
+} //end of check login if condition
+?>

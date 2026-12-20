@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<?php
+include_once('chklogin.php');
+if ($val == 1) {
+
+    visited($_SERVER['REMOTE_ADDR'], 'Visited:Support Manager/Analytiacal Reports/Ticket summary - In details Page', $_SERVER['REQUEST_URI'], $_SERVER['HTTP_REFERER']); 	 	 					  	 
+// BEGIN select list code of reports
+  $qry_report="select report_name,page_name from support_report_select";
+  $rs_report = mysqli_query($qry_report) or die (mysqli_error($db));
+  $select_report='<option value="">Select Report Type</option>';
+   while($row_report = mysqli_fetch_assoc($rs_report))
+   {
+	 $select_report.='<option value="'.$row_report['page_name'].'">'.$row_report['report_name'].'</option>';
+   }
+// END select list code of reports
+   $qry_department="select distinct name from department where company_id='".$_SESSION['company_id']."' order by name";
+      $rs_department = mysqli_query($qry_department) or die (mysqli_error($db));
+      $department='';
+	  while($row_department = mysqli_fetch_assoc($rs_department))
+          {
+          $department.='<option value="'.$row_department['name'].'">'.$row_department['name'].'</option>';
+	  }
+          
+          $qry_status="select distinct status from support_tktdetails where company_id='".$_SESSION['company_id']."' order by status";
+      $rs_status = mysqli_query($qry_status) or die (mysqli_error($db));
+      $status='';
+	  while($row_status = mysqli_fetch_assoc($rs_status))
+          {
+          $status.='<option value="'.$row_status['status'].'">'.$row_status['status'].'</option>';
+	  }
+          
+          $qry_user="select distinct userid from user where company_id='".$_SESSION['company_id']."' order by userid";
+      $rs_user = mysqli_query($qry_user) or die (mysqli_error($db));
+      $user='';
+	  while($row_user = mysqli_fetch_assoc($rs_user))
+          {
+          $user.='<option value="'.$row_user['userid'].'">'.$row_user['userid'].'</option>';
+	  }
+         
+      $qrycat="select * from pr_category where company='".$_SESSION['company']."' order by name";
+      $rscat = mysqli_query($qrycat) or die (mysqli_error($db));
+      $cat='';
+	  while($rowcat = mysqli_fetch_assoc($rscat))
+      {
+          $cat.='<option value="'.$rowcat['name'].'">'.$rowcat['name'].'</option>';
+	  }
+      $menu_active="";
+//--------- HEAD , HEADER , & SIDEBAR PAGE INCLUDE --------------//  
+    //---------------------------------------------------------------// 
+    /* ------------- */ include_once("head.php");  /* ---------- */
+    /* ------------- */ include_once("header.php");  /* ---------- */
+    /* ------------- */ include_once("sidebar1.php");  /* ---------- */
+    //==============================================================// 
+		$s_date = date('Y-m-d',strtotime($_GET['s_date']));
+		
+		if(isset($_GET['e_date']))
+		{
+		$e_date = date('Y-m-d',strtotime($_GET['e_date']));
+		}
+		else
+		{
+		$e_date = date('Y-m-d');
+		}    
+        
+        if(isset($_GET['search'])){
+			
+			if($_GET['keyword']){
+				 $aaa="and date between '".$s_date."' and '".$e_date."' and tkt_id like '%".$_GET['keyword']."%' or status like '%".$_GET['keyword']."%' or subject like '%".$_GET['keyword']."%' or level like '%".$_GET['keyword']."%'";
+			}
+            
+//                  $aaa="where date between '".$s_date."' and '".$e_date."' and (tkt_id like '%".$_GET['ticket_id']."%' or status like '%".$_GET['ticket_id']."%' or service like '%".$_GET['ticket_id']."%'  ) and status like '".$_GET['status']."%' and assign_to like '%".$_GET['userid']."%' and company_id='".$_SESSION['company_id']."' and category like '%".$_GET['category']."%'";
+            
+         else {
+//                  $aaa="where 1=0";
+$aaa="and date between '".$s_date."' and '".$e_date."' and tkt_id like '%".$_GET['ticket_id']."%' and status like '".$_GET['status']."%' and cust_id like '".$_GET['customers']."%' and assign_to like '%".$_GET['userid']."%' and category like '%".$_GET['category']."%'";
+            
+        }
+		}
+	?>
+    <!----------------------- Start : Your page Content ----------------------->
+<script>
+$(function() {
+$('#s_date').datepick({dateFormat: 'dd-mm-yyyy'});
+$('#e_date').datepick({dateFormat: 'dd-mm-yyyy'});
+	$('#s_date').datepick();
+	$('#e_date').datepick();
+});
+</script>
+    <!-- Content Wrapper. Contains page content -->
+<!----- Pagination ---->
+
+<style>
+.sm_dev{
+	display:none;
+}
+
+@media screen and (max-width:700px){
+	.sm_dev{
+	display:block;
+}
+.lg_dev{
+	display:none;
+}
+.res_devv{
+		  margin-top:-40px;
+	  } 
+	  
+	   .sm_down{
+		  margin-top:15px;
+		  margin-left:20px;
+	  }
+
+}
+
+</style>
+
+
+<section class="content-header col-md-12 res_devv">
+<div class="row" style="margin-bottom: 12px;">
+<?php 
+        if(!empty($_GET['r_page'])){
+            $r_page = $_GET['r_page'];
+        } else {
+            $r_page = "15";
+        }
+       $qrytrans="select * from support_tktdetails where company_id='".$_SESSION['company_id']."' $aaa order by tkt_id DESC limit 0,15";
+        $result1=  mysqli_query($conn, $qrytrans);          
+        $a = mysqli_num_rows($result1);
+        $max= ceil($a/$r_page);
+        if (isset($_GET['p']))
+        { 
+            if ($_GET['p']<1)
+                { $p=1; }
+                else{
+            $p= $_REQUEST['p']; }}
+        else
+        { $p=1; }
+
+        if ($p>=$max)
+        { if ($p==1)
+                { $q=$r=1; }
+                
+            else
+                { $q= $p-1;
+                $r= $p;
+            }
+        }
+        elseif ($p=="1") 
+            { $q= $p;
+                $r= $p;
+            } 
+        else 
+        { $q= $p-1;
+            $r= $p;
+        }
+
+        $s=($p-1)*$r_page;
+        $t=($r*$r_page);
+        $start=$s+1; 
+        if($a>$start+$r_page){
+            $end=$start+($r_page-1); 
+        } else{
+            $end=$a;
+        } 
+        if($a=='0'){
+            $start1 = '0';
+        } else {
+            $start1 = $start;
+        }
+
+        $change = "http://".$_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI'];
+        $pag='p='.$_REQUEST['p'];
+        $lop=$_REQUEST['p']-1;
+        $pop=$_REQUEST['p']+1;
+        $amla='p='.$lop;
+        $amlp='p='.$pop;
+        $frt ='p=1';
+        $lst='p='.$max;
+        ?>
+<div class="row">
+        <div class="col-md-12 pagination_new">
+           <div class="col-md-9 col-sm-7 col-xs-12 no-padding " style="margin:10px 0;">
+            <div class="col-md-2  col-xs-3 ">
+              <a href="<?=str_replace($pag, $frt, $change)?>"><i class="fa fa-fast-backward" aria-hidden="true"></i></a> &nbsp;&nbsp;&nbsp;&nbsp;
+              <?php if($_REQUEST['p'] > 1){ ?>
+              <a href="<?=str_replace($pag, $amla, $change);?>"><i class="fa fa-step-backward" aria-hidden="true"></i></a>
+              <?php } ?>                 
+            </div>
+            <div class="col-md-7  col-xs-6 text-center">
+              Page <?=$_REQUEST['p'];?> of <?=$max;?> (Total Contacts: <?=$a;?>)
+            </div>
+            <div class="col-md-2  col-xs-3 text-right">
+                <?php if ($_REQUEST['p']<$max) {  ?>
+                    <a href="<?=str_replace($pag, $amlp, $change);?>"><i class="fa fa-step-forward" aria-hidden="true"></i></a>
+                <?php } ?>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="<?=str_replace($pag, $lst, $change);?>"><i class="fa fa-fast-forward" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-5 col-xs-12 text-right lg_dev" >
+            <div class="row">
+                <div class="col-md-12 ">
+                    <form method="post" action="report_select.php" >
+                        <div class="form-group">
+                            <select name="select_report" class="form-control" onchange="this.form.submit()" required>
+                            <?php echo $select_report; ?>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+          </div>
+        </div>
+	</div>
+        <!--- Pagination #END --->
+        <?php
+        if(isset($_POST['search_field_update'])){
+            if(!empty($_POST['menu'])){
+                $menu = implode(",",$_POST['menu']);
+            } else {
+                $menu = "";
+            }
+            $searchList="SELECT search_field FROM tbl_search_fields WHERE company_id = ".$_SESSION['company_id']. " AND page_name = 'reports_details'";
+            $searchList = mysqli_query($conn, $searchList) or die (mysqli_error($conn));
+            if( mysqli_num_rows($searchList) > 0){
+                $qry_tkt = "UPDATE `tbl_search_fields` SET `search_field`='".$menu."' WHERE page_name = 'reports_details' AND company_id = '".$_SESSION['company_id']."'";
+                $exe_tkt=$conn->query($qry_tkt);
+            } else {
+                $qry_tkt = "insert into tbl_search_fields (search_field, page_name, company_id) values ('".$menu."','reports_details', '".$_SESSION['company_id']."')";
+                $exe_tkt=$conn->query($qry_tkt);
+            }
+            
+            ?>
+            <script type="text/javascript">
+                alert ("Search Fields Updated Successfully");
+                window.location.assign('reports_details.php?p=1'); 
+            </script>
+            <?php
+        }
+        $searchFiels="";
+        $searchList="SELECT search_field FROM tbl_search_fields WHERE company_id = ".$_SESSION['company_id']. " AND page_name = 'reports_details'";
+        $searchList = mysqli_query($conn, $searchList) or die (mysqli_error($conn));
+        while($searchListR = mysqli_fetch_assoc($searchList)){
+            $searchFiels = $searchListR['search_field'];
+        }
+        $searchFiels = explode(",",$searchFiels);
+        ?>
+<div class="row">
+        <div class="col-md-12">
+		 <div class="col-md-2 sm_dev">
+	  <form method="post" action="report_select.php" >
+            <div class="form-group">
+                <select name="select_report" class="form-control" onchange="this.form.submit()" required>
+                        <?php echo $select_report; ?>
+                        </select>
+            </div>
+			</form>
+        </div>
+          <section class="search">
+          
+            <form method="get" action="reports_details.php?p=1" name="seach-box" id="search-box">
+              <div class="col-md-2">
+                <div class="form-group">
+                    <input type="hidden" name="p" value="1">
+                   <input type="text" name="keyword" class="form-control" placeholder="Keywords">
+                </div>
+              </div>
+              
+              
+              <?php if( in_array('1', $searchFiels)){ ?>
+              <div class="col-md-2 ">  
+                <div class="form-group">
+                    <input type="text" name="ticket_id" class="form-control" placeholder="Ticket ID" />
+                </div>
+              </div>
+              <?php } ?>
+              
+              <?php if( in_array('2', $searchFiels)){ ?>
+              <div class="col-md-2">
+               <div class="form-group">
+                <select name="status" class="form-control">
+                    <option value="">Select Status</option>
+                    <?php echo $status ?>
+                </select>
+               </div> 
+              </div>
+              <?php } ?>
+              
+              <?php if( in_array('3', $searchFiels)){ ?>
+                <div class="col-md-2 ">
+                <div class="form-group">
+                <select name="userid" class="form-control">
+                    <option value="">Select User</option>
+                    <?php echo $user; ?>
+                </select>
+                </div>
+              </div>
+              <?php } ?>
+              
+              <?php if( in_array('4', $searchFiels)){ ?>
+              <div class="col-md-2 ">
+                <div class="form-group">
+                <select name="category" class="form-control">
+                    <option value="">Select Category</option>
+                    <?php echo $cat ?>
+                </select>
+                </div>
+              </div>
+              <?php } ?>
+			   <?php if( in_array('7', $searchFiels)){ ?>
+			  <div class="col-md-2 no-padding-left">
+                            <div class="form-group">
+                                
+                               <select  class="form-control no-border-radius" name="customers" >
+                                <option value=''>Select Customer</option>
+                                               
+                                            <?php
+                                           $qrytra =
+                                                "select distinct(cust_id) from support_tktdetails where company_id='" .
+                                                $_SESSION["company_id"] .
+                                                "' AND cust_id <> ''";
+                                            ($rstr = mysqli_query($qrytra)) or
+                                                die(mysqli_error($db));
+                                            //$assign='';
+                                            while (
+                                                $rst = mysqli_fetch_assoc($rstr)
+                                            ) { ?>
+                                                    <option value="<?php echo $rst[
+                                                        "cust_id"
+                                                    ]; ?>"><?php echo $rst[
+    "cust_id"
+]; ?></option>
+                                                <?php }
+                                            ?>
+                                            </select>
+                            </div>
+                        </div>
+			   <?php } ?>
+              
+              <?php if( in_array('5', $searchFiels)){ ?>
+              <div class="col-md-2 ">
+                <div class="form-group">
+                    <input type="text" name="s_date" id="s_date" class="form-control" autocomplete="off" placeholder="Select Start Date">
+                </div>
+              </div>
+              <?php } ?>
+              <?php if( in_array('6', $searchFiels)){ ?>
+              <div class="col-md-2">
+                <div class="form-group">
+                <input type="text" name="e_date" id="e_date" class="form-control" autocomplete="off" value="<?php echo date("d-m-Y"); ?>" placeholder="Select End Date">
+                </div>
+              </div>
+              <?php } ?>
+              
+              <div class="col-md-1">
+                <div class="form-group">
+                  <select class="form-control select2" name="r_page">
+                    <option value="15"> 15 Records Per Page</option>
+                    <option value="30"> 30 Records Per Page</option>
+                    <option value="50"> 50 Records Per Page</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="col-md-1 ">
+                <div class="form-group">
+                  <input type="submit" name="search" value="Filter" class="btn blue">
+                </form>
+                <form method="post" action="" class="display-inline">
+                  <div class="search_icon">
+                    <span class="fa fa-info-circle fa-2x" onclick="searchDiv()"></span>
+                    <div class="search_icon_div" id="search_icon_div">
+                    <ul class="list-unstyled">
+                      <li> <label> <input type="checkbox" name="menu[]" value="1" <?php if( in_array('1', $searchFiels)){ echo "checked"; }?>> Ticket ID</label></li>
+                      <li> <label> <input type="checkbox" name="menu[]" value="2" <?php if( in_array('2', $searchFiels)){ echo "checked"; }?>> Status</label></li>
+                      <li> <label> <input type="checkbox" name="menu[]" value="3" <?php if( in_array('3', $searchFiels)){ echo "checked"; }?>> User</label></li>
+                      <li> <label> <input type="checkbox" name="menu[]" value="4" <?php if( in_array('4', $searchFiels)){ echo "checked"; }?>> Category</label></li>
+                      <li> <label> <input type="checkbox" name="menu[]" value="5" <?php if( in_array('5', $searchFiels)){ echo "checked"; }?>> Start Date</label></li>
+                      <li> <label> <input type="checkbox" name="menu[]" value="6" <?php if( in_array('6', $searchFiels)){ echo "checked"; }?>> End Date</label></li>
+					   <li> <label> <input type="checkbox" name="menu[]" value="7" <?php if( in_array('7', $searchFiels)){ echo "checked"; }?>> End Date</label></li>
+                      <li>  <input type="submit" name="search_field_update" value="Update" class="btn btn-primary btn-xs"> </li>
+                    </ul>
+                    </div>
+                  </div>
+                </form>
+                </div>
+              </div>
+			  
+			   <div class="col-md-12 col-sm-12 col-xs-12 sm_down">
+                     <form action="download_report_details.php" method="get" style="float:right; margin-right:5px; margin-bottom:10px">
+                    <button type="submit" class="dow-btn" value="Export Task Details"><i
+                            class="fa fa-download"></i></button>
+                </form>
+        </div>
+
+            
+
+          </section>
+        </div>
+       </div>
+
+
+<!--------------->
+        
+        
+        </div>
+        </section>
+
+
+
+    
+       <?php 
+			
+			 
+	$qrytrans1="select * from support_tktdetails where company_id='".$_SESSION['company_id']."' $aaa";
+      $rstrans1 = mysqli_query($qrytrans1, $db) or die (mysqli_error($db));
+	$rowtrans1 = mysqli_num_rows($rstrans1);
+			?> 
+       
+       
+
+        
+        <!-- BEGIN TAB INFO-->
+        <section class="tab-info">
+            <div class="container-fluid">
+                <div class="row">
+                    
+                    
+                    <div class="col-md-12 col-sm-12 col-xs-12">
+                        <!--BEGIN SAMPLE TABLE PORTLET-->
+                        <!--<div class="portlet box yellow">
+                            <div class="portlet-title">
+                                <div class="caption pull-left">
+                                    <i class="fa fa-cogs"></i>Ticket summary - In details
+                                </div>
+                                <?php
+                                  $qry_total="select * from support_tktdetails where company_id='".$_SESSION['company_id']."' $aaa";
+                                $data = mysqli_query($conn, $qry_total);
+                                $total_records = mysqli_num_rows($data);
+
+                                ?>
+                                 <div class="caption pull-right">
+                                    Total Records: <?php echo $total_records; ?>
+                                </div>
+                                <!- -<div class="tools pull-right">
+                                    <a title="" data-original-title="" href="javascript:;" class="reload">
+                                        <i class="fa fa-refresh"></i>
+                                    </a>
+                                </div>-- >
+                            </div>
+                            <div class="portlet-body">-->
+                            <div class="box box-primary">
+                                <div class="box-header">
+                                    <div class="caption pull-left">
+                                    <h4 class="box-title">Ticket summary - In details </h4>
+                                    </div>
+                                   
+                                </div>
+                                    <div class="box-body">
+                                <div class="table-scrollable" style="overflow-x:scroll;">
+                                    <table class="table table-hover" id="lead_info">
+                                        <thead>
+                                            <tr>
+                                                <th>TicketID</th>
+                                                <th>Priority</th>
+                                                <th>Date & Time</th>
+                                                <th>Subject</th>
+                                                <th>Status</th>
+                                                <th>Department</th>
+                                                <th>Assigned to</th>
+                                                <th>Contact Person</th>
+                                                <th>Company Name</th>
+                                                <th>Service</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php
+                                            // --- MAIN QUERY FOR RESULT STARTS HERE
+                                    function get_user_id($user_e_to,$col_n,$db){
+                                                $qrytrans="select * from customer where MD5(email)='".MD5($user_e_to)."' and company='".$_SESSION['company']."'";
+                                                $rstrans_o = mysqli_query($qrytrans, $db) or die (mysqli_error($db));
+                                                while ($row_o = mysqli_fetch_array($rstrans_o))
+                                                {
+                                                   $emp_id= $row_o[$col_n];
+                                                }
+                                                return $emp_id;
+                                            }
+                                           
+                                            
+                                          $qrytrans = "select * from support_tktdetails where company_id='".$_SESSION['company_id']."' $aaa order by tkt_id DESC limit $s,$r_page";
+                                            $rstrans = mysqli_query($qrytrans, $db) or die(mysqli_error($db));
+                                            $i = 1;
+                                            $o = 0;
+                                            while ($rowtrans = mysqli_fetch_array($rstrans)) {
+                                                 $c_m_id =$rowtrans['cust_id'];
+                                                $comp_name =  get_user_id($c_m_id,'name',$db);
+                                                $c_name =  get_user_id($c_m_id,'userid',$db);
+                                                $j = (($_REQUEST['p'] - 1) * 15) + $i;
+                                                $cno = $rowtrans['sno'];
+                                                echo"<td>" . mb_substr($rowtrans['tkt_id'], 0, 12) . "</td>";
+                                                echo"<td>" . mb_substr($rowtrans['level'], 0, 12) . "</td>";
+                                                echo"<td>" . date('d-m-Y h:i:sa',strtotime($rowtrans['date'])) . "</td>";
+                                                echo"<td>" . $rowtrans['subject'] . "</td>";
+                                                echo"<td>" . $rowtrans['status'] . "</td>";
+                                                echo"<td>" . $rowtrans['department'] . "</td>";
+                                                echo"<td>" . $rowtrans['assign_to'] . "</td>";
+                                                echo"<td>" . $c_name. "</td>";
+                                                echo"<td>" . $comp_name . "</td>";
+                                                
+                                                echo"<td>" . $rowtrans['service'] . "</td>";
+                                            ?>
+    <td class="text-center">
+      <span onclick="displaySubMenu1('<?=$rowtrans['tkt_id'];?>')" class="tbl_actn_btn"><i class="fa fa-ellipsis-v"></i></span>
+      <ul class="list-unstyled tbl_actn_btn_menu" id="tbl_actn_btn_menu<?=$rowtrans['tkt_id'];?>">
+        <li><a href='edit_ticket.php?id=<?=$rowtrans['tkt_id'];?>' class=''> <i  class='fa fa-eye'></i> View Ticket Details</a></li>
+        <li><a  href='delete_lists_tickets.php?id=<?php echo $rowtrans['tkt_id']?>' onclick="return confirm('Are You sure to want this data?')" title='Click To Delete' id='btn btn-default btn-xs' class='delbutton btn btn-default btn-xs' title='Delete'> <i class='fa fa-trash'></i> Delete Ticket</a></li>
+      </ul>
+    </td>
+                                            <?php
+
+//                                                echo"<td>" . $rowtrans['category'] . "</td>";
+                                                echo '</tr>';
+                                                $i++;
+                                            }
+                                          
+                                            ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                
+                            </div>
+                        </div>
+                        <!--END SAMPLE TABLE PORTLET-->
+                    </div>
+
+
+                </div>
+            </div>
+        </section>
+        <!--END TAB INFO-->
+    </div>
+    <!-- End : Your page Content -->
+    <?php include_once("footer.php"); ?>
+
+    <?php
+} //end of check login if condition
+?>
+
+
+<script type="text/javascript">
+
+$(function() {
+$(".delbutton").click(function(){
+var element = $(this);
+var del_id = element.attr("id");
+var info = 'id=' + del_id;
+if(confirm("Are you sure you want to delete this Record?")){
+    $.ajax({
+        type: "GET",
+        url: "support_ticket_delete.php",
+        data: info,
+        success: function(){   
+    }
+
+});
+    $(this).parents(".record").animate({ backgroundColor: "#fbc7c7" }, "fast")
+    .animate({ opacity: "hide" }, "slow");
+
+    $(element).closest('tr').remove();
+}
+
+return false;
+});
+});
+
+</script>
+
+
+<script type="text/javascript">
+  function displaySubMenu(){
+    var x = document.getElementById("actn_btn_menu");
+    if (x.style.display === "block") {
+      $("#actn_btn_menu").slideUp("slow");
+    } else {
+      $("#actn_btn_menu").slideDown("slow");
+    }
+  }
+
+  function displaySubMenu1(ids){
+    var x = document.getElementById("tbl_actn_btn_menu"+ids);
+    if (x.style.display === "block") {
+      $("#tbl_actn_btn_menu"+ids).slideUp("slow");
+    } else {
+      $(".tbl_actn_btn_menu").slideUp("slow");
+      $("#tbl_actn_btn_menu"+ids).slideDown("slow");
+    }
+  }
+
+  function searchDiv(){
+    var x = document.getElementById("search_icon_div");
+    if (x.style.display === "block") {
+      $("#search_icon_div").slideUp("slow");
+    } else {
+      $("#search_icon_div").slideDown("slow");
+    }
+  }
+
+  
+</script>

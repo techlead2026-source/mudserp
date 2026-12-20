@@ -1,0 +1,201 @@
+@font-face {
+    font-family: 'LatoRegular';
+    src:url('Lato/Lato-Regular.ttf');
+    font-weight: normal;
+    font-style: normal;
+}
+
+
+body{
+    font-family: LatoRegular;
+    font-size: 150%;
+}
+.navbar-custom-menu{
+	margin-left: 20px;
+}
+.mar-t-20{
+    margin-top: 20px;
+}
+
+.mar-b-0{
+    margin-bottom: 0;
+}
+
+
+.menu-landscape{
+    background-color: #fff;
+}
+.menu-landscape a{
+    color: #444;
+    font-weight: 600;
+}
+
+.menu-landscape li a:hover{
+    background-color: #ecf0f5 ;
+}
+
+.menu-landscape .active a{
+    background-color: #ecf0f5;
+    color: #444;
+    font-weight: 600;
+}
+
+.actn_btn{
+    
+}
+
+
+.actn_btn_menu{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    z-index: 9;
+    border: 1px solid #eeee;
+    background-color: #fff;
+    border-top: none;
+    display: none;
+}
+
+.actn_btn_menu li{
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.tbl_actn_btn_menu{
+    position: absolute;
+    right: 0;
+    margin-top: 9px;
+    z-index: 9;
+    border: 1px solid #eeee;
+    background-color: #fff;
+    border-top: none;
+    display: none;
+}
+
+.tbl_actn_btn_menu li{
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.tbl_actn_btn{
+    border: 1px solid #3c8dbc;
+    padding: 4px 11px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.no-padding-left{
+    padding-left: 0;
+}
+
+.search_icon{
+    display: inline-block;
+    margin-left: 15px;
+    margin-top: 2px;
+    position: absolute;
+    cursor: pointer;
+}
+
+.search_icon_div{
+    border: 1px solid #eee;
+    position: absolute;
+    z-index: 1;
+    width: 200px;
+    background-color: rgb(255, 255, 255);
+    margin-top: 10px;
+    margin-left: -160px;
+    display: none;
+}
+
+.search_icon_div li{
+    padding: 5px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.search_icon_div li a{
+    text-decoration: none;
+}
+
+.search_icon_div li label{
+    font-weight: 400;
+}
+
+.pagination_new{
+    margin-bottom: 10px;
+}
+
+.box-header{
+    border-bottom: 1px solid #ccc;
+    box-shadow: 0px 0px 2px 1px #ccc;
+}
+
+.other_menu{
+    border: 1px solid #ccc;
+    padding: 1px 10px;
+    border-radius: 50%;
+    margin-top: 12px;
+    display: inline-block;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.display-inline{
+    display: inline;
+}
+.ptb-5{
+    padding: 5px 0;
+}
+
+.addTicketPage{
+    border: 1px solid #eee;
+    position: absolute;
+    z-index: 11;
+    width: 650px;
+    height: 650px;
+    background-color: rgb(80, 39, 39);
+    margin-top: 50px;
+    right: 0;
+    display: none;
+    overflow: auto;
+    box-shadow: 0px 2px 5px 1px #ccc;
+}
+
+.ticket-cross{
+    margin-top: -10px;
+    cursor: pointer;
+}
+
+.ticketHistoryPopup{
+    border: 1px solid #eee;
+    position: absolute;
+    z-index: 11;
+    width: 650px;
+    max-height: 650px;
+    background-color: rgb(80, 39, 39);
+    margin-top: 50px;
+    right: 0;
+    display: none;
+    overflow: auto;
+    box-shadow: 0px 2px 5px 1px #ccc;
+    top: 50px;
+}
+
+.chat-list-info, .chat-content{
+    background-color: #fff;
+}
+
+
+.addTemplatePage{
+    border: 1px solid #eee;
+    position: absolute;
+    z-index: 11;
+    width: 650px;
+    max-height: 650px;
+    background-color: rgb(80, 39, 39);
+    margin-top: 50px;
+    left: 52px;
+    display: none;
+    overflow: auto;
+    box-shadow: 0px 2px 5px 1px #ccc;
+    top: 50px;
+}

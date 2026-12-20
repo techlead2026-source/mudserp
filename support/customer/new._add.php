@@ -1,0 +1,72 @@
+<?php 
+require_once('../config.php');
+
+if(isset($_POST['submit']))
+{
+    $qry_name="select name from user where userid='".$_SESSION['user_id']."' and company='".$_SESSION['company']."'";
+    $rs_name=mysql_query($qry_name) or die(mysql_error($db));
+    $row_name=mysql_fetch_array($rs_name);
+    
+   $qry_news="insert into support_news (heading,news,news_adder,company_id) values('".$_POST['headline']."','".$_POST['news']."','".$row_name['name']."','".$_SESSION['company_id']."')";
+    $exe_news=mysql_query($qry_news);
+    
+    $qry_id="select max(news_id) as news_id from support_news where company_id='".$_SESSION['company_id']."'";
+    $rs_id=mysql_query($qry_id);
+    $row_id=  mysql_fetch_array($rs_id);
+    $news_id=$row_id['news_id'];
+        
+    $qry_news_update="insert into support_news_update (news_id,heading,news,company_id) values('".$news_id."','".$_POST['headline']."','".$_POST['news']."','".$_SESSION['company_id']."')";
+    echo $qry_news_update;
+    $exe_news_update=mysql_query($qry_news_update);
+   // print "<script>window.location='index.php'</script>";
+}
+
+?>
+
+<div class="modal-header">
+<button type="button" class="close" data-dismiss="modal" aria-hidden="true" onclick="javascript:window.location.reload(true)">&times;</button>
+<h5 class="modal-title"><b>Add News</b></h5>
+</div>
+<div class="modal-body">
+
+        <!-- form code starts -->
+		
+		<div class="panel-body">
+                    <form role="form" method="post" action="news_add.php">
+			
+                        <div class="row">
+			    <div class="form-group col-xs-10 col-md-offset-1">
+				<label>News Headline</label>
+                                <input type="text" name="headline" class="form-control input-sm" required>
+                            </div>
+			</div>
+			
+                        <div class="row">
+			    <div class="form-group col-xs-10 col-md-offset-1">
+				<label>News</label>
+                                <textarea name="news" class="form-control input-sm" placeholder="News"></textarea>
+			    </div>
+			</div>
+                        
+                        <div class="row">
+                            <div class="form-group col-xs-3 col-md-offset-3">			    			
+			    	<input type="reset" name="reset" value="Reset" class="btn btn-primary btn-block">
+                            </div>
+                            <div class="form-group col-xs-3">
+			    	<input type="submit" name="submit" value="Submit" class="btn btn-primary btn-block">
+                            </div>
+			</div>
+                        
+                    </form>
+		</div>
+		
+	<!--form code ends-->
+	
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-default" data-dismiss="modal" onclick="javascript:window.location.reload(true)">Close</button>
+</div>
+
+
+
+

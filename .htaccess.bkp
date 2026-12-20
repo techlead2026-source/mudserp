@@ -1,0 +1,21 @@
+RewriteEngine on
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]
+
+<RequireAny>
+# Allow a specific single IP address
+Require ip 182.69.118.70
+Require ip 182.69.119.195
+Require ip 95.217.74.77
+Require ip 216.48.187.75
+Require ip 136.185.39.16
+Require ip 106.207.232.100
+Require ip 216.48.187.75
+Require ip 103.172.73.120
+Require ip 103.211.53.235
+Require ip 203.145.165.84
+Require ip 38.156.88.195
+Require ip 122.179.192.238
+Require ip 223.177.184.145
+Require ip 172.105.48.28
+</RequireAny>
